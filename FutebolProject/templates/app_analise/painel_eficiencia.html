@@ -1,0 +1,194 @@
+{% extends 'app_analise/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center mb-4">Painel de Eficiência</h1>
+
+    <div class="filtros-container mb-4">
+        <form method="GET" action="{% url 'app_analise:painel_eficiencia' %}" class="row g-3 align-items-end">
+            <div class="col-md-3 col-lg-2">
+                <label for="liga-select" class="form-label">Por Liga</label>
+                <select name="liga" id="liga-select" class="form-select">
+                    <option value="">Todas as Ligas</option>
+                    {% for liga in todas_as_ligas %}
+                        <option value="{{ liga.id }}" {% if liga.id == liga_selecionada_id %}selected{% endif %}>{{ liga.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 col-lg-2">
+                <label for="time-select" class="form-label">Por Time</label>
+                <select name="time" id="time-select" class="form-select">
+                    <option value="">Todos os Times</option>
+                    {% for time in todos_os_times %}
+                        <option value="{{ time.id }}" {% if time.id == time_selecionado_id %}selected{% endif %}>{{ time.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 col-lg-2">
+                <label for="local-select" class="form-label">Casa / Fora</label>
+                <select name="local" id="local-select" class="form-select">
+                    <option value="todos" {% if local_selecionado == 'todos' %}selected{% endif %}>Ambos</option>
+                    <option value="casa" {% if local_selecionado == 'casa' %}selected{% endif %}>Casa</option>
+                    <option value="fora" {% if local_selecionado == 'fora' %}selected{% endif %}>Fora</option>
+                </select>
+            </div>
+            <div class="col-md-2 col-lg-2">
+                <label for="tempo-select" class="form-label">Por Tempo</label>
+                <select name="tempo" id="tempo-select" class="form-select">
+                    <option value="todos" {% if tempo_selecionado == 'todos' %}selected{% endif %}>Ambos (Jogo Completo)</option>
+                    <option value="1t" {% if tempo_selecionado == '1t' %}selected{% endif %}>1º Tempo</option>
+                    <option value="2t" {% if tempo_selecionado == '2t' %}selected{% endif %}>2º Tempo</option>
+                </select>
+            </div>
+            <div class="col-md-2 col-lg-3">
+                <label for="mercado-select" class="form-label">Por Mercado</label>
+                <select name="mercado" id="mercado-select" class="form-select">
+                    <option value="">Todos os Mercados</option>
+                    {% for mercado in todos_os_mercados %}
+                        <option value="{{ mercado }}" {% if mercado == mercado_selecionado_valor %}selected{% endif %}>{{ mercado }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 col-lg-1">
+                <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+            </div>
+        </form>
+    </div>
+
+    {% if primeira_carga %}
+        <div class="col-12 text-center text-muted mt-5">
+            <h4>Por favor, selecione os filtros acima e clique em "Filtrar" para ver os resultados.</h4>
+        </div>
+    {% else %}
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card-estatistica">
+                    <h2>{{ total_analises }}</h2>
+                    <p>Análises Encontradas</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-estatistica">
+                    <h2>{{ total_acertos }}</h2>
+                    <p>Acertos Totais</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card-estatistica">
+                    <h2>{{ taxa_acerto_geral|floatformat:2 }}%</h2>
+                    <p>Taxa de Acerto</p>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            {% for analise in analises %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card-backtest">
+                    <div class="card-backtest-header">
+                        <span>{{ analise.jogo.data|date:"d/m/Y" }}</span>
+                        <span>{{ analise.jogo.liga.nome }}</span>
+                    </div>
+                    <div class="card-backtest-body">
+                        <p class="jogo-info">{{ analise.jogo.time_casa }} vs {{ analise.jogo.time_fora }}</p>
+                        <p class="mercado-info">{{ analise.mercado }}</p>
+                        <div class="prob-info">
+                            Prob. Calculada: <span>{{ analise.probabilidade_calculada|floatformat:2 }}%</span>
+                        </div>
+                    </div>
+                    <div class="card-backtest-footer {% if analise.foi_acerto %}acerto{% else %}erro{% endif %}">
+                        <span>Status: {% if analise.foi_acerto %}Acerto{% else %}Erro{% endif %}</span>
+                        <span>Real: {{ analise.resultado_real }}</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <p class="text-center text-muted">Nenhuma análise encontrada para os filtros selecionados.</p>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- LÓGICA PARA FILTRO DE TIME DEPENDENTE DA LIGA ---
+        const ligaSelect = document.getElementById('liga-select');
+        const timeSelect = document.getElementById('time-select');
+        
+        function atualizarTimes() {
+            const ligaId = ligaSelect.value;
+            const timeSelecionadoAntes = '{{ time_selecionado_id|default_if_none:"" }}';
+            timeSelect.innerHTML = '<option value="">Todos os Times</option>';
+            if (ligaId) {
+                const url = `/api/get-times/${ligaId}/`;
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.times.forEach(function(time) {
+                            const option = document.createElement('option');
+                            option.value = time.id;
+                            option.textContent = time.nome;
+                            if (time.id == timeSelecionadoAntes) {
+                                option.selected = true;
+                            }
+                            timeSelect.appendChild(option);
+                        });
+                    });
+            }
+        }
+        ligaSelect.addEventListener('change', atualizarTimes);
+        if (ligaSelect.value) {
+            atualizarTimes();
+        }
+
+        // --- LÓGICA ATUALIZADA E FINAL PARA O FILTRO DE MERCADO ---
+        const tempoSelect = document.getElementById('tempo-select');
+        const mercadoSelect = document.getElementById('mercado-select');
+        const todasAsOpcoesMercado = Array.from(mercadoSelect.options);
+
+        function filtrarMercados() {
+            const tempoSelecionado = tempoSelect.value;
+            const mercadoSelecionadoAntes = mercadoSelect.value;
+            
+            mercadoSelect.innerHTML = '';
+            mercadoSelect.appendChild(todasAsOpcoesMercado[0]);
+
+            todasAsOpcoesMercado.slice(1).forEach(function(option) {
+                const textoOpcao = option.textContent;
+                let mostrar = false;
+                
+                const isAmbosMarcam = textoOpcao.includes('Ambos Marcam');
+
+                if (tempoSelecionado === '1t') {
+                    // Mostra se for do 1º tempo OU se for "Ambos Marcam"
+                    if (textoOpcao.includes('(1T)') || isAmbosMarcam) {
+                        mostrar = true;
+                    }
+                } else if (tempoSelecionado === '2t') {
+                    // CORREÇÃO AQUI: Mostra se for do 2º tempo OU se for "Ambos Marcam"
+                    if (textoOpcao.includes('(2T)') || isAmbosMarcam) {
+                        mostrar = true;
+                    }
+                } else if (tempoSelecionado === 'todos') {
+                    // Mostra se for um mercado de jogo completo (que já inclui "Ambos Marcam")
+                    if (!textoOpcao.includes('(1T)') && !textoOpcao.includes('(2T)')) {
+                        mostrar = true;
+                    }
+                }
+
+                if (mostrar) {
+                    mercadoSelect.appendChild(option);
+                }
+            });
+            
+            mercadoSelect.value = mercadoSelecionadoAntes;
+        }
+
+        tempoSelect.addEventListener('change', filtrarMercados);
+        filtrarMercados();
+    });
+</script>
+
+{% endblock %}
+

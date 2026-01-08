@@ -1,6 +1,6 @@
 from django import forms
 from .models import Liga, Time, Jogo
-from .models import Aposta,Banca
+from .models import Aposta,Banca, Mercado
 
 class BancaForm(forms.ModelForm):
     class Meta:
@@ -8,7 +8,7 @@ class BancaForm(forms.ModelForm):
         fields = ['nome', 'valor_inicial']
 
 class ApostaForm(forms.ModelForm):
-    # Definimos o campo aqui para filtrar apenas as bancas ativas
+    
     banca = forms.ModelChoiceField(
         queryset=Banca.objects.filter(ativa=True),
         label="Banca",
@@ -18,14 +18,14 @@ class ApostaForm(forms.ModelForm):
 
     class Meta:
         model = Aposta
-        # A 'banca' já foi definida acima, o resto vem do model
+        
         fields = [
             'banca', 'data', 'evento', 'mercado', 
             'odd', 'valor_apostado', 'resultado', 
             'is_multipla', 'detalhes_multipla'
         ]
         
-        # Widgets para estilização com Bootstrap
+        
         widgets = {
             'data': forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': 'form-control'}),
             'evento': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Flamengo vs Palmeiras', 'maxlength': '80'}),
@@ -53,7 +53,7 @@ class JogoForm(forms.ModelForm):
         fields = '__all__'
         exclude = ['id_jogo']
 
-        # --- ADICIONADO AQUI PARA O SELECIONADOR DE DATA ---
+        
         widgets = {
             'data': forms.DateInput(
                 attrs={'type': 'date', 'class': 'form-control'}
@@ -75,7 +75,7 @@ class JogoForm(forms.ModelForm):
             'time_casa': forms.Select(attrs={'class': 'form-select'}),
             'time_fora': forms.Select(attrs={'class': 'form-select'}),
         }
-        # --- FIM DA ADIÇÃO ---
+        
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -92,8 +92,7 @@ class JogoForm(forms.ModelForm):
 
 
 class ApostaForm(forms.ModelForm):
-    # CORREÇÃO: Adicionamos um campo explícito para a banca
-    # Isso cria um dropdown listando apenas as bancas ativas
+    
     banca = forms.ModelChoiceField(
         queryset=Banca.objects.filter(ativa=True),
         label="Banca",
@@ -102,7 +101,7 @@ class ApostaForm(forms.ModelForm):
 
     class Meta:
         model = Aposta
-        # Adicionamos 'banca' à lista de campos
+        
         fields = ['banca', 'data', 'evento', 'mercado', 'odd', 'valor_apostado', 'resultado']
         widgets = {
             'data': forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
@@ -111,3 +110,11 @@ class ApostaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['data'].input_formats = ('%Y-%m-%dT%H:%M',)
+
+class MercadoForm(forms.ModelForm):
+    class Meta:
+        model = Mercado
+        fields = ['nome']
+        widgets = {
+            'nome': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: Serie A'}),
+        }

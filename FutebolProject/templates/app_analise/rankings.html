@@ -1,143 +1,292 @@
 {% extends 'app_analise/base.html' %}
-{% load static %}
-
-{% block title %}Destaques da Liga{% endblock %}
 
 {% block content %}
-<style>
-    .page-title-container { text-align: center; margin-bottom: 1.5rem; }
-    .section-title { display: inline-block; padding: 0.5rem 2rem; border-radius: 50px; background-color: var(--cor-principal-verde); box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: white; }
-    .filters-card { background-color: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); padding: 1.5rem; margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; }
-    
-    #rankings-grid { 
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 1rem; 
-    }
-    .ranking-card { 
-        background-color: #fff; 
-        border-radius: 8px; 
-        box-shadow: 0 2px 8px rgba(0,0,0,0.07); 
-        padding: 0.75rem; 
-        text-align: center; 
-    }
-    
-    /* --- NOVAS CLASSES DE COR --- */
-    /* Remove a borda padrão e adiciona as novas classes */
-    .ranking-card.is-positive { border-left: 5px solid var(--cor-principal-verde); } /* Verde para 'mais' */
-    .ranking-card.is-negative { border-left: 5px solid #dc3545; } /* Vermelho para 'menos' */
-    /* --- FIM DAS NOVAS CLASSES --- */
-
-    .ranking-card .card-title { font-size: 0.9rem; font-weight: bold; color: #343a40; min-height: 40px; }
-    .ranking-card .team-info { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.5rem; }
-    .ranking-card .team-info h5 { margin: 0; font-size: 1rem; }
-    .ranking-card .stat-value { font-size: 1.75rem; font-weight: bold; margin: 0.5rem 0; }
-    
-    /* Colore o número também */
-    .ranking-card.is-positive .stat-value { color: var(--cor-principal-verde); }
-    .ranking-card.is-negative .stat-value { color: #dc3545; }
-
-    .ranking-card .stat-label { font-size: 0.8rem; color: #6c757d; }
-    #loading-spinner { display: none; text-align: center; padding: 2rem; }
-</style>
-
-<div class="page-title-container">
-    <h1 class="section-title">Painel de Destaques da Liga</h1>
-</div>
-
-<div class="card filters-card">
-    <label for="liga-select" class="form-label fw-bold">Selecione uma Liga para ver os Destaques</label>
-    <select id="liga-select" class="form-select">
-        <option value="">Carregando ligas...</option>
-    </select>
-</div>
-
-<div id="loading-spinner">
-    <div class="spinner-border text-success" role="status">
-        <span class="visually-hidden">Loading...</span>
+<div class="container mt-4">
+    <div class="page-title-container">
+        <h1 class="section-title">Dashboard de Gols</h1>
     </div>
-    <p class="mt-2">Buscando destaques...</p>
-</div>
+    <p class="text-muted mb-4 text-center">Análise de frequência de gols por equipe e calculadoras de probabilidade.</p>
 
-<div id="rankings-grid">
+    <div class="card card-dark-form mb-4">
+        <div class="card-body">
+            <form method="GET">
+                <div class="row align-items-end">
+                    <div class="col-md-10">
+                        <label for="liga_id" class="form-label">Selecione uma Liga para Análise:</label>
+                        <select name="liga_id" id="liga_id" class="form-select">
+                            <option value="">Selecione...</option>
+                            {% for liga in todas_as_ligas %}
+                                <option value="{{ liga.id }}" {% if liga_selecionada and liga.id == liga_selecionada.id %}selected{% endif %}>
+                                    {{ liga.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
+
+    {% if liga_selecionada %}
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="comparison-card h-100">
+                    <h5 class="team-header">Líderes: Gols Marcados (Casa)</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for time in lideres_gols_casa %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ forloop.counter }}. {{ time.nome }}</span>
+                                <span class="badge bg-light">{{ time.jogos_com_evento }} de {{ time.total_jogos }} jogos <strong class="text-success ms-2">{{ time.percentual|floatformat:2 }}%</strong></span>
+                            </li>
+                        {% empty %}<li class="list-group-item text-muted">Sem dados.</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="comparison-card h-100">
+                    <h5 class="team-header">Líderes: Gols Marcados (Fora)</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for time in lideres_gols_fora %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ forloop.counter }}. {{ time.nome }}</span>
+                                <span class="badge bg-light">{{ time.jogos_com_evento }} de {{ time.total_jogos }} jogos <strong class="text-success ms-2">{{ time.percentual|floatformat:2 }}%</strong></span>
+                            </li>
+                        {% empty %}<li class="list-group-item text-muted">Sem dados.</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="comparison-card h-100">
+                    <h5 class="team-header text-conceded">Piores Defesas: Gols Sofridos (Casa)</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for time in lideres_sofridos_casa %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ forloop.counter }}. {{ time.nome }}</span>
+                                <span class="badge bg-light">{{ time.jogos_com_evento }} de {{ time.total_jogos }} jogos <strong class="text-danger ms-2">{{ time.percentual|floatformat:2 }}%</strong></span>
+                            </li>
+                        {% empty %}<li class="list-group-item text-muted">Sem dados.</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="comparison-card h-100">
+                    <h5 class="team-header text-conceded">Piores Defesas: Gols Sofridos (Fora)</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for time in lideres_sofridos_fora %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ forloop.counter }}. {{ time.nome }}</span>
+                                <span class="badge bg-light">{{ time.jogos_com_evento }} de {{ time.total_jogos }} jogos <strong class="text-danger ms-2">{{ time.percentual|floatformat:2 }}%</strong></span>
+                            </li>
+                        {% empty %}<li class="list-group-item text-muted">Sem dados.</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="comparison-card h-100">
+                    <h5 class="team-header team-header-best">Melhores Defesas: Menos Gols Sofridos (Casa)</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for time in melhores_defesas_casa %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ forloop.counter }}. {{ time.nome }}</span>
+                                <span class="badge bg-light">Sofreu em {{ time.jogos_com_evento }} de {{ time.total_jogos }} jogos <strong class="text-success ms-2">{{ time.percentual|floatformat:2 }}%</strong></span>
+                            </li>
+                        {% empty %}<li class="list-group-item text-muted">Sem dados.</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="comparison-card h-100">
+                    <h5 class="team-header team-header-best">Melhores Defesas: Menos Gols Sofridos (Fora)</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for time in melhores_defesas_fora %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ forloop.counter }}. {{ time.nome }}</span>
+                                <span class="badge bg-light">Sofreu em {{ time.jogos_com_evento }} de {{ time.total_jogos }} jogos <strong class="text-success ms-2">{{ time.percentual|floatformat:2 }}%</strong></span>
+                            </li>
+                        {% empty %}<li class="list-group-item text-muted">Sem dados.</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="comparison-card h-100">
+                    <h5 class="team-header text-conceded">Piores Ataques: Menos Gols Marcados (Casa)</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for time in piores_ataques_casa %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ forloop.counter }}. {{ time.nome }}</span>
+                                <span class="badge bg-light">
+                                    Marcou <strong>{{ time.total_gols_marcados }} Gols</strong> em {{ time.total_jogos }} jogos 
+                                    (<strong class="text-danger ms-2">{{ time.percentual|floatformat:2 }}%</strong>)
+                                </span>
+                            </li>
+                        {% empty %}<li class="list-group-item text-muted">Sem dados.</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="comparison-card h-100">
+                    <h5 class="team-header text-conceded">Piores Ataques: Menos Gols Marcados (Fora)</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for time in piores_ataques_fora %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ forloop.counter }}. {{ time.nome }}</span>
+                                <span class="badge bg-light">
+                                    Marcou <strong>{{ time.total_gols_marcados }} Gols</strong> em {{ time.total_jogos }} jogos 
+                                    (<strong class="text-danger ms-2">{{ time.percentual|floatformat:2 }}%</strong>)
+                                </span>
+                            </li>
+                        {% empty %}<li class="list-group-item text-muted">Sem dados.</li>{% endfor %}
+                    </ul>
+                </div>
+            </div>
+            </div>
+
+        <div class="card card-dark-form mt-4">
+            <h5 class="card-header">Analisador Rápido de BTTS (Ambos Marcam)</h5>
+            <div class="card-body">
+                <div class="row align-items-end g-3">
+                    <div class="col-md-5"><label for="btts-time-casa" class="form-label">Time da Casa</label><select id="btts-time-casa" class="form-select">
+                        <option value="">Selecione...</option>{% for time in liga_selecionada.times.all|dictsort:"nome" %}<option value="{{ time.id }}">{{ time.nome }}</option>{% endfor %}</select></div>
+                    <div class="col-md-5"><label for="btts-time-fora" class="form-label">Time de Fora</label><select id="btts-time-fora" class="form-select">
+                        <option value="">Selecione...</option>{% for time in liga_selecionada.times.all|dictsort:"nome" %}<option value="{{ time.id }}">{{ time.nome }}</option>{% endfor %}</select></div>
+                    <div class="col-md-2"><button id="btts-calcular-btn" class="btn btn-success w-100">Analisar BTTS</button></div>
+                </div>
+                <div id="btts-resultado-container" class="mt-4" style="display: none;"></div>
+            </div>
+        </div>
+
+        <div class="card card-dark-form mt-4">
+            <h5 class="card-header">Analisador Rápido de Over 1.5 Gols</h5>
+            <div class="card-body">
+                <div class="row align-items-end g-3">
+                    <div class="col-md-5"><label for="over15-time-casa" class="form-label">Time da Casa</label><select id="over15-time-casa" class="form-select">
+                        <option value="">Selecione...</option>{% for time in liga_selecionada.times.all|dictsort:"nome" %}<option value="{{ time.id }}">{{ time.nome }}</option>{% endfor %}</select></div>
+                    <div class="col-md-5"><label for="over15-time-fora" class="form-label">Time de Fora</label><select id="over15-time-fora" class="form-select">
+                        <option value="">Selecione...</option>{% for time in liga_selecionada.times.all|dictsort:"nome" %}<option value="{{ time.id }}">{{ time.nome }}</option>{% endfor %}</select></div>
+                    <div class="col-md-2"><button id="over15-calcular-btn" class="btn btn-success w-100">Analisar Over 1.5</button></div>
+                </div>
+                <div id="over15-resultado-container" class="mt-4" style="display: none;"></div>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="alert alert-info">
+            Por favor, selecione uma liga acima para ver os rankings e as calculadoras.
+        </div>
+    {% endif %}
+
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const LIGAS_API_URL = "{% url 'app_analise:api_listar_ligas' %}";
-    const RANKINGS_API_URL = "{% url 'app_analise:api_buscar_rankings' %}";
+    // --- LÓGICA DO ANALISADOR DE BTTS ---
+    const bttsCalcularBtn = document.getElementById('btts-calcular-btn');
+    if (bttsCalcularBtn) {
+        bttsCalcularBtn.addEventListener('click', function() {
+            const timeAId = document.getElementById('btts-time-casa').value;
+            const timeBId = document.getElementById('btts-time-fora').value;
+            const container = document.getElementById('btts-resultado-container');
+            if (!timeAId || !timeBId || timeAId === timeBId) { alert("Por favor, selecione dois times diferentes."); return; }
+            container.style.display = 'block';
+            container.innerHTML = '<p class="text-center text-muted">Calculando BTTS...</p>';
+            fetch(`/api/calcular-btts-ponderado/?time_a=${timeAId}&time_b=${timeBId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) { container.innerHTML = `<p class="text-center text-danger">${data.error}</p>`; return; }
+                    
+                    const prob = data.probabilidade_btts;
+                    const colorClass = prob >= 70 ? 'text-success' : 'text-danger';
+                    const borderClass = prob >= 70 ? 'border-success' : 'border-danger'; 
+                    const mCasa = data.metricas_casa;
+                    const mFora = data.metricas_visitante;
 
-    const ligaSelect = document.getElementById('liga-select');
-    const rankingsGrid = document.getElementById('rankings-grid');
-    const loadingSpinner = document.getElementById('loading-spinner');
+                    const casaMarcouTotal = mCasa.total_jogos > 0 ? (mCasa.pct_marcando / 100 * mCasa.total_jogos).toFixed(0) : 0;
+                    const foraMarcouTotal = mFora.total_jogos > 0 ? (mFora.pct_marcando / 100 * mFora.total_jogos).toFixed(0) : 0;
+                    const casaSofreuTotal = mCasa.total_jogos > 0 ? (mCasa.pct_sofrendo / 100 * mCasa.total_jogos).toFixed(0) : 0;
+                    const foraSofreuTotal = mFora.total_jogos > 0 ? (mFora.pct_sofrendo / 100 * mFora.total_jogos).toFixed(0) : 0;
 
-    async function fetchLigas() {
-        // (Esta função continua igual, está perfeita)
-        try {
-            const response = await fetch(LIGAS_API_URL);
-            const ligas = await response.json();
-            ligaSelect.innerHTML = '<option value="">Selecione uma liga</option>';
-            ligas.forEach(liga => {
-                const option = new Option(liga.nome, liga.id);
-                ligaSelect.add(option);
-            });
-        } catch (error) {
-            console.error('Erro ao buscar ligas:', error);
-            ligaSelect.innerHTML = '<option value="">Erro ao carregar</option>';
-        }
+                    const resultadoHtml = `
+                        <div class="row align-items-stretch g-3">
+                            <div class="col-md-4">
+                                <div class="prob-box text-center ${borderClass} d-flex flex-column justify-content-center">
+                                    <h5>Probabilidade BTTS</h5>
+                                    <h2 class="display-4 fw-bold ${colorClass}">${prob}%</h2>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="prob-box h-100 ${borderClass}">
+                                    <h6 class="text-light">Métricas Base da Previsão:</h6>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item d-flex justify-content-between"><span>Casa marcou em:</span><strong>${mCasa.pct_marcando.toFixed(0)}% (${casaMarcouTotal} de ${mCasa.total_jogos} jogos)</strong></li>
+                                        <li class="list-group-item d-flex justify-content-between"><span>Fora marcou em:</span><strong>${mFora.pct_marcando.toFixed(0)}% (${foraMarcouTotal} de ${mFora.total_jogos} jogos)</strong></li>
+                                        <li class="list-group-item d-flex justify-content-between"><span>Casa sofreu gol em:</span><strong>${mCasa.pct_sofrendo.toFixed(0)}% (${casaSofreuTotal} de ${mCasa.total_jogos} jogos)</strong></li>
+                                        <li class="list-group-item d-flex justify-content-between"><span>Fora sofreu gol em:</span><strong>${mFora.pct_sofrendo.toFixed(0)}% (${foraSofreuTotal} de ${mFora.total_jogos} jogos)</strong></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`;
+                    container.innerHTML = resultadoHtml;
+                });
+        });
     }
 
-    async function fetchDestaques() {
-        const ligaId = ligaSelect.value;
-        if (!ligaId) {
-            rankingsGrid.innerHTML = '<div class="alert alert-info">Por favor, selecione uma liga para ver os destaques.</div>';
-            return;
-        }
+    // --- LÓGICA DO ANALISADOR DE OVER 1.5 ---
+    const over15CalcularBtn = document.getElementById('over15-calcular-btn');
+    if (over15CalcularBtn) {
+        over15CalcularBtn.addEventListener('click', function() {
+            const timeAId = document.getElementById('over15-time-casa').value;
+            const timeBId = document.getElementById('over15-time-fora').value;
+            const container = document.getElementById('over15-resultado-container');
+            if (!timeAId || !timeBId || timeAId === timeBId) { alert("Por favor, selecione dois times diferentes."); return; }
+            container.style.display = 'block';
+            container.innerHTML = '<p class="text-center text-muted">Calculando Over 1.5...</p>';
+            fetch(`/api/calcular-over15-ponderado/?time_a=${timeAId}&time_b=${timeBId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) { container.innerHTML = `<p class="text-center text-danger">${data.error}</p>`; return; }
+                    
+                    const prob = data.probabilidade_over15;
+                    const colorClass = prob >= 70 ? 'text-success' : 'text-danger';
+                    const borderClass = prob >= 70 ? 'border-success' : 'border-danger';
+                    const mCasa = data.metricas_casa;
+                    const mFora = data.metricas_visitante;
 
-        loadingSpinner.style.display = 'block';
-        rankingsGrid.innerHTML = '';
+                    const casaOverTotal = mCasa.total_jogos_casa > 0 ? (mCasa.pct_over15_casa / 100 * mCasa.total_jogos_casa).toFixed(0) : 0;
+                    const foraOverTotal = mFora.total_jogos_fora > 0 ? (mFora.pct_over15_fora / 100 * mFora.total_jogos_fora).toFixed(0) : 0;
 
-        try {
-            const response = await fetch(`${RANKINGS_API_URL}?liga_id=${ligaId}`);
-            const data = await response.json();
-
-            if (data.length === 0) {
-                rankingsGrid.innerHTML = '<div class="alert alert-warning">Nenhum destaque encontrado para esta liga.</div>';
-            } else {
-data.forEach(destaque => {
-    // Define a classe do card com base na informação 'ordem' vinda da API
-    const cardClass = destaque.ordem === 'asc' ? 'is-negative' : 'is-positive';
-    
-    // Deixamos a parte da imagem comentada por enquanto
-    const imgHTML = ''; // destaque.escudo_url ? `<img src="${destaque.escudo_url}" alt="Escudo">` : '';
-
-    const cardHTML = `
-        <div class="ranking-card ${cardClass}">
-            <h6 class="card-title">${destaque.titulo}</h6>
-            <div class="team-info">
-                ${imgHTML}
-                <h5>${destaque.time_nome}</h5>
-            </div>
-            <p class="stat-value">${destaque.media_estatistica.toFixed(2)}</p>
-            <p class="stat-label">de média</p>
-        </div>
-    `;
-    rankingsGrid.insertAdjacentHTML('beforeend', cardHTML);
- });
-            }
-        } catch (error) {
-            console.error('Erro ao buscar destaques:', error);
-            rankingsGrid.innerHTML = '<div class="alert alert-danger">Ocorreu um erro ao buscar os dados.</div>';
-        } finally {
-            loadingSpinner.style.display = 'none';
-        }
+                    const resultadoHtml = `
+                        <div class="row align-items-stretch g-3">
+                            <div class="col-md-4">
+                                <div class="prob-box text-center ${borderClass} d-flex flex-column justify-content-center">
+                                    <h5>Probabilidade Over 1.5</h5>
+                                    <h2 class="display-4 fw-bold ${colorClass}">${prob}%</h2>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="prob-box h-100 ${borderClass}">
+                                    <h6 class="text-light">Métricas Base da Previsão:</h6>
+                                    <ul class="list-group list-group-flush">
+                                        <li class="list-group-item d-flex justify-content-between">
+                                            <span>Freq. Over 1.5 (Casa):</span>
+                                            <strong>${mCasa.pct_over15_casa.toFixed(0)}% (${casaOverTotal} de ${mCasa.total_jogos_casa} jogos)</strong>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between">
+                                            <span>Freq. Over 1.5 (Fora):</span>
+                                            <strong>${mFora.pct_over15_fora.toFixed(0)}% (${foraOverTotal} de ${mFora.total_jogos_fora} jogos)</strong>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`;
+                    container.innerHTML = resultadoHtml;
+                });
+        });
     }
-
-    // Adiciona o "ouvinte" APENAS ao seletor de liga
-    ligaSelect.addEventListener('change', fetchDestaques);
-
-    // Carga inicial
-    fetchLigas();
 });
 </script>
+
 {% endblock %}

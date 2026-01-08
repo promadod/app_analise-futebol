@@ -1,0 +1,362 @@
+{% extends 'app_analise/base.html' %}
+{% load static %}
+{% block title %}Tendências de Mercado{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Tendências de Mercado por Time</h1>
+
+    <div class="card card-dark-form mb-4">
+        <div class="card-body">
+            <form method="GET" action="{% url 'app_analise:tendencias_mercado' %}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-10">
+                        <label for="liga_id" class="form-label">Selecione a Liga</label>
+                        <select name="liga_id" id="liga_id" class="form-select">
+                            <option value="">-- Selecione uma liga para analisar --</option>
+                            {% for liga in todas_as_ligas %}
+                                <option value="{{ liga.id }}" {% if liga.id == selected_liga.id %}selected{% endif %}>
+                                    {{ liga.nome }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-success">Analisar Liga</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if selected_liga %}
+        
+        <div class="card card-dark-form mb-4">
+            <div class="card-header card-header-custom">
+                Analisador Rápido de Probabilidade (Casa vs. Fora)
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label for="analise_time_casa" class="form-label">Time da Casa</label>
+                        <select id="analise_time_casa" class="form-select">
+                            <option value="">Selecione o time da casa</option>
+                            {% for time in times_da_liga %}
+                            <option value="{{ time.id }}">{{ time.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="analise_time_fora" class="form-label">Time de Fora</label>
+                        <select id="analise_time_fora" class="form-select">
+                            <option value="">Selecione o time de fora</option>
+                            {% for time in times_da_liga %}
+                            <option value="{{ time.id }}">{{ time.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid align-self-end">
+                        <button id="btn_analisar_partida" class="btn btn-success">Analisar Partida</button>
+                    </div>
+                </div>
+                <div id="analisador_resultados" class="mt-4" style="display: none;">
+                    <hr style="border-top: 1px solid #444;">
+                    <h4 class="text-center mb-3">Probabilidades Médias (Casa x Fora)</h4>
+                    <div id="analisador_loading" class="text-center" style="display: none;">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Calculando...</span>
+                        </div>
+                        <p>Calculando...</p>
+                    </div>
+                    <div id="analisador_conteudo">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="h4 mb-3">Tendências Individuais (Geral): {{ selected_liga.nome }}</h2>
+        <div class="row">
+            {% for data in times_data %}
+            <div class="col-xl-4 col-lg-6 mb-4">
+                <div class="card h-100 shadow-sm trend-card">
+                    <div class="card-header card-header-custom d-flex justify-content-center align-items-center position-relative">
+                        <h5 class="mb-0">{{ data.time.nome }}</h5>
+                        <div class="btn-group btn-group-sm position-absolute" role="group" style="right: 1rem;">
+                            <button type="button" class="btn btn-outline-primary active time-toggle-btn" data-target-div="stats-1t-{{ data.time.id }}" data-time-id="{{ data.time.id }}">1º Tempo</button>
+                            <button type="button" class="btn btn-outline-primary time-toggle-btn" data-target-div="stats-2t-{{ data.time.id }}" data-time-id="{{ data.time.id }}">2º Tempo</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <small class="text-muted d-block mb-3 text-center">Baseado em {{ data.stats.total_jogos }} jogos (Geral: Casa + Fora)</small>
+                        
+                        <div id="stats-1t-{{ data.time.id }}" class="stats-container" data-time-id="{{ data.time.id }}">
+                            <h6 class="text-success text-center">Chutes no Gol (1T)</h6>
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item d-flex justify-content-between">Over 0.5 <span>{{ data.stats.stats_1t.chutes_no_gol.o05|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 1.5 <span>{{ data.stats.stats_1t.chutes_no_gol.o15|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 2.5 <span>{{ data.stats.stats_1t.chutes_no_gol.o25|floatformat:2 }}%</span></li>
+                            </ul>
+                            <h6 class="text-success text-center">Finalizações (1T)</h6>
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item d-flex justify-content-between">Over 3.5 <span>{{ data.stats.stats_1t.finalizacoes.o35|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 4.5 <span>{{ data.stats.stats_1t.finalizacoes.o45|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 5.5 <span>{{ data.stats.stats_1t.finalizacoes.o55|floatformat:2 }}%</span></li>
+                            </ul>
+                            <h6 class="text-success text-center">Escanteios (1T)</h6>
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item d-flex justify-content-between">Over 0.5 <span>{{ data.stats.stats_1t.escanteios.o05|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 1.5 <span>{{ data.stats.stats_1t.escanteios.o15|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 2.5 <span>{{ data.stats.stats_1t.escanteios.o25|floatformat:2 }}%</span></li>
+                            </ul>
+                            <h6 class="text-success text-center">Cartões Amarelos (1T)</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">Over 0.5 <span>{{ data.stats.stats_1t.cartoes.o05|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 1.5 <span>{{ data.stats.stats_1t.cartoes.o15|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 2.5 <span>{{ data.stats.stats_1t.cartoes.o25|floatformat:2 }}%</span></li>
+                            </ul>
+                        </div>
+                        
+                        <div id="stats-2t-{{ data.time.id }}" class="stats-container" data-time-id="{{ data.time.id }}" style="display: none;">
+                            <h6 class="text-success text-center">Chutes no Gol (2T)</h6>
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item d-flex justify-content-between">Over 0.5 <span>{{ data.stats.stats_2t.chutes_no_gol.o05|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 1.5 <span>{{ data.stats.stats_2t.chutes_no_gol.o15|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 2.5 <span>{{ data.stats.stats_2t.chutes_no_gol.o25|floatformat:2 }}%</span></li>
+                            </ul>
+                            <h6 class="text-success text-center">Finalizações (2T)</h6>
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item d-flex justify-content-between">Over 3.5 <span>{{ data.stats.stats_2t.finalizacoes.o35|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 4.5 <span>{{ data.stats.stats_2t.finalizacoes.o45|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 5.5 <span>{{ data.stats.stats_2t.finalizacoes.o55|floatformat:2 }}%</span></li>
+                            </ul>
+                            <h6 class="text-success text-center">Escanteios (2T)</h6>
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item d-flex justify-content-between">Over 0.5 <span>{{ data.stats.stats_2t.escanteios.o05|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 1.5 <span>{{ data.stats.stats_2t.escanteios.o15|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 2.5 <span>{{ data.stats.stats_2t.escanteios.o25|floatformat:2 }}%</span></li>
+                            </ul>
+                            <h6 class="text-success text-center">Cartões Amarelos (2T)</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between">Over 0.5 <span>{{ data.stats.stats_2t.cartoes.o05|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 1.5 <span>{{ data.stats.stats_2t.cartoes.o15|floatformat:2 }}%</span></li>
+                                <li class="list-group-item d-flex justify-content-between">Over 2.5 <span>{{ data.stats.stats_2t.cartoes.o25|floatformat:2 }}%</span></li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            {% if selected_liga %}
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    Nenhum time (e nenhum jogo) encontrado para a liga **{{ selected_liga.nome }}**.
+                    <br>
+                    Por favor, cadastre jogos para esta liga para que as tendências possam ser calculadas.
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // --- SCRIPT 1: Toggle 1T/2T (Para os cards de Tendências Individuais) ---
+    // Este listener só funciona para os botões que existem quando a página carrega.
+    const staticToggleButtons = document.querySelectorAll('.trend-card .time-toggle-btn');
+    staticToggleButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const timeId = this.getAttribute('data-time-id');
+            const targetDivId = this.getAttribute('data-target-div');
+            
+            // Procura o card pai deste botão
+            const parentCard = this.closest('.trend-card');
+
+            const allStatsContainers = parentCard.querySelectorAll(`.stats-container[data-time-id="${timeId}"]`);
+            allStatsContainers.forEach(div => { div.style.display = 'none'; });
+
+            const allButtonsForThisCard = this.parentElement.querySelectorAll('.time-toggle-btn');
+            allButtonsForThisCard.forEach(btn => { btn.classList.remove('active'); });
+
+            const targetDiv = parentCard.querySelector(`#${targetDivId}`);
+            if (targetDiv) { targetDiv.style.display = 'block'; }
+
+            this.classList.add('active');
+        });
+    });
+
+    // --- SCRIPT 2: Analisador Rápido (LAYOUT DE CARD ÚNICO POR MERCADO) ---
+    const btnAnalisar = document.getElementById('btn_analisar_partida');
+    const timeCasaSelect = document.getElementById('analise_time_casa');
+    const timeForaSelect = document.getElementById('analise_time_fora');
+    const resultadosDiv = document.getElementById('analisador_resultados');
+    const loadingDiv = document.getElementById('analisador_loading');
+    const conteudoDiv = document.getElementById('analisador_conteudo');
+    const urlApi = "{% url 'app_analise:api_tendencia_analisador' %}";
+
+    if (btnAnalisar) {
+        btnAnalisar.addEventListener('click', function() {
+            const timeCasaId = timeCasaSelect.value;
+            const timeForaId = timeForaSelect.value;
+
+            if (!timeCasaId || !timeForaId) {
+                alert('Por favor, selecione os dois times.');
+                return;
+            }
+            if (timeCasaId === timeForaId) {
+                alert('Os times não podem ser iguais.');
+                return;
+            }
+
+            resultadosDiv.style.display = 'block';
+            conteudoDiv.innerHTML = '';
+            loadingDiv.style.display = 'block';
+
+            fetch(`${urlApi}?time_casa_id=${timeCasaId}&time_fora_id=${timeForaId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        return response.text().then(text => {
+                            throw new Error(`Erro ${response.status}: ${text}`);
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    loadingDiv.style.display = 'none';
+                    if (data.error) {
+                        conteudoDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                        return;
+                    }
+                    
+                    // --- NOVA FUNÇÃO QUE CRIA OS CARDS DE MERCADO ---
+                    function createMarketCard(marketName, marketKey, lines, data) {
+                        // ID único para este card, para o toggle 1T/2T
+                        const cardId = `analisador-${marketKey}`;
+
+                        // --- 1. Constrói a lista de <li> para o 1T ---
+                        let listItems1T = '';
+                        lines.forEach(line => {
+                            let stats = data.stats_1t[marketKey][line.key];
+                            listItems1T += `
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        Over ${line.label}
+                                        <br>
+                                        <span class="text-muted" style="font-size: 0.85rem;">
+                                            ${data.time_casa_nome}: <span class="fw-bold text-info">${stats.casa}%</span> | 
+                                            ${data.time_fora_nome}: <span class="fw-bold text-info">${stats.fora}%</span>
+                                        </span>
+                                    </div>
+                                    <span class="badge bg-success rounded-pill fs-6">${stats.avg}%</span>
+                                </li>`;
+                        });
+
+                        // --- 2. Constrói a lista de <li> para o 2T ---
+                        let listItems2T = '';
+                        lines.forEach(line => {
+                            let stats = data.stats_2t[marketKey][line.key];
+                            listItems2T += `
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        Over ${line.label}
+                                        <br>
+                                        <span class="text-muted" style="font-size: 0.85rem;">
+                                            ${data.time_casa_nome}: <span class="fw-bold text-info">${stats.casa}%</span> | 
+                                            ${data.time_fora_nome}: <span class="fw-bold text-info">${stats.fora}%</span>
+                                        </span>
+                                    </div>
+                                    <span class="badge bg-success rounded-pill fs-6">${stats.avg}%</span>
+                                </li>`;
+                        });
+
+                        // --- 3. Constrói o Card HTML completo ---
+                        return `
+                            <div class="col-lg-6 mb-4">
+                                <div class="card h-100 card-dark-form shadow-sm">
+                                    <div class="card-header card-header-custom d-flex justify-content-center align-items-center position-relative">
+                                        <h5 class="mb-0 text-white">${marketName}</h5>
+                                        <div class="btn-group btn-group-sm position-absolute" role="group" style="right: 1rem;">
+                                            <button type="button" class="btn btn-outline-primary active time-toggle-btn" data-target-div="stats-1t-${cardId}" data-time-id="${cardId}">1º Tempo</button>
+                                            <button type="button" class="btn btn-outline-primary time-toggle-btn" data-target-div="stats-2t-${cardId}" data-time-id="${cardId}">2º Tempo</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div id="stats-1t-${cardId}" class="stats-container" data-time-id="${cardId}">
+                                            <ul class="list-group list-group-flush">
+                                                ${listItems1T}
+                                            </ul>
+                                        </div>
+                                        <div id="stats-2t-${cardId}" class="stats-container" data-time-id="${cardId}" style="display: none;">
+                                            <ul class="list-group list-group-flush">
+                                                ${listItems2T}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>`;
+                    }
+                    // --- FIM DA NOVA FUNÇÃO ---
+
+
+                    // Define as linhas para cada mercado
+                    const linhasChutes = [ {label: '0.5', key: 'o05'}, {label: '1.5', key: 'o15'}, {label: '2.5', key: 'o25'} ];
+                    const linhasFins = [ {label: '3.5', key: 'o35'}, {label: '4.5', key: 'o45'}, {label: '5.5', key: 'o55'} ];
+                    const linhasEscs = [ {label: '0.5', key: 'o05'}, {label: '1.5', key: 'o15'}, {label: '2.5', key: 'o25'} ];
+                    const linhasCars = [ {label: '0.5', key: 'o05'}, {label: '1.5', key: 'o15'}, {label: '2.5', key: 'o25'} ];
+
+                    // Gera o HTML final
+                    let finalHtml = `
+                        <div class="row">
+                            <div class="col text-center text-muted mb-3">
+                                Baseado em ${data.total_jogos_casa} jogos (Casa) e ${data.total_jogos_fora} jogos (Fora)
+                            </div>
+                        </div>
+                        <div class="row">
+                            ${createMarketCard('Chutes no Gol', 'chutes_no_gol', linhasChutes, data)}
+                            ${createMarketCard('Finalizações', 'finalizacoes', linhasFins, data)}
+                        </div>
+                        <div class="row mt-lg-3">
+                            ${createMarketCard('Escanteios', 'escanteios', linhasEscs, data)}
+                            ${createMarketCard('Cartões Amarelos', 'cartoes', linhasCars, data)}
+                        </div>
+                    `;
+
+                    conteudoDiv.innerHTML = finalHtml;
+                    
+                    // Agora que os novos cards estão no HTML, precisamos
+                    // anexar os listeners de clique a eles.
+                    const newToggleButtons = conteudoDiv.querySelectorAll('.time-toggle-btn');
+                    newToggleButtons.forEach(button => {
+                        button.addEventListener('click', function() {
+                            const timeId = this.getAttribute('data-time-id'); // ex: "analisador-chutes_no_gol"
+                            const targetDivId = this.getAttribute('data-target-div');
+                            
+                            // Procura o card pai DESTE botão
+                            const parentCard = this.closest('.card'); 
+
+                            const allStatsContainers = parentCard.querySelectorAll(`.stats-container[data-time-id="${timeId}"]`);
+                            allStatsContainers.forEach(div => { div.style.display = 'none'; });
+
+                            const allButtonsForThisCard = this.parentElement.querySelectorAll('.time-toggle-btn');
+                            allButtonsForThisCard.forEach(btn => { btn.classList.remove('active'); });
+
+                            const targetDiv = parentCard.querySelector(`#${targetDivId}`);
+                            if (targetDiv) { targetDiv.style.display = 'block'; }
+
+                            this.classList.add('active');
+                        });
+                    });
+                })
+                .catch(error => {
+                    loadingDiv.style.display = 'none';
+                    conteudoDiv.innerHTML = `<div class="alert alert-danger">Ocorreu um erro: ${error.message}</div>`;
+                });
+        });
+    }
+
+});
+</script>
+</div>
+{% endblock %}

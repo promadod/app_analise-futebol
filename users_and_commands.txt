@@ -1,0 +1,8 @@
+admin
+
+Teste@12345
+
+
+python manage.py salvar_analises_pre_jogo
+python manage.py validar_resultados
+python manage.py atualizar_destaques

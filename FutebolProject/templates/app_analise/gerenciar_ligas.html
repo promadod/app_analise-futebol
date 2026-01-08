@@ -13,21 +13,100 @@
 
     <p>Abaixo, veja as ligas cadastradas. Clique em uma para ver os jogos ou adicionar times.</p>
 
-    <div class="list-group">
-        {% for liga in todas_as_ligas %}
-            <div class="list-group-item d-flex justify-content-between align-items-center">
-                <strong>{{ liga.nome }}</strong>
-                <div>
-                    <a href="{% url 'app_analise:ver_jogos_liga' liga_id=liga.id %}" class="btn btn-info btn-sm">Ver Jogos</a>
-                    <a href="{% url 'app_analise:adicionar_time' liga_id=liga.id %}" class="btn btn-secondary btn-sm">Adicionar/Ver Times</a>
-                </div>
+    {% for liga in todas_as_ligas %}
+    <div class="list-group-item">
+        <div class="d-flex justify-content-between align-items-center">
+            <strong>{{ liga.nome }}</strong>
+            <div>
+                <a href="{% url 'app_analise:ver_jogos_liga' liga_id=liga.id %}" class="btn btn-info btn-sm">Ver Jogos</a>
+                <a href="{% url 'app_analise:adicionar_time' liga_id=liga.id %}" class="btn btn-secondary btn-sm">Adicionar/Ver Times</a>
+                <button class="btn btn-warning btn-sm btn-classificacao" data-liga-id="{{ liga.id }}">Ver Classificação</button>
             </div>
-        {% empty %}
-            <div class="alert alert-warning">
-                Nenhuma liga cadastrada ainda. Comece clicando em "+ Nova Liga" acima.
-            </div>
-        {% endfor %}
+        </div>
+
+        <div class="classificacao-container mt-3" id="classificacao-{{ liga.id }}"></div>
     </div>
 
+{% empty %}
+    <div class="alert alert-warning">
+        Nenhuma liga cadastrada ainda. Comece clicando em "+ Nova Liga" acima.
+    </div>
+{% endfor %}                        
+
 </div>
-{% endblock %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const botoes = document.querySelectorAll('.btn-classificacao');
+
+    botoes.forEach(botao => {
+        botao.addEventListener('click', function() {
+            const ligaId = this.getAttribute('data-liga-id');
+            const container = document.getElementById(`classificacao-${ligaId}`);
+
+            // Esconde/mostra a tabela de forma mais inteligente
+            const isVisible = container.style.display === 'block';
+            if (isVisible) {
+                container.style.display = 'none';
+                return;
+            } else if (container.innerHTML !== '') {
+                container.style.display = 'block';
+                return;
+            }
+
+            // Mostra um 'Carregando...' para o usuário
+            container.innerHTML = '<p style="color: #ccc; padding: 15px;">Carregando classificação...</p>';
+            container.style.display = 'block';
+
+            fetch(`/api/classificacao/${ligaId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    const classificacao = data.classificacao;
+                    const scoresCombinados = classificacao.map(t => t.combinado_gols).sort((a, b) => b - a);
+                    const top4Scores = scoresCombinados.slice(0, 4);
+
+                    let tabelaHTML = `
+                        <table class="tabela-classificacao">
+                            <thead>
+                                <tr>
+                                    <th class="texto-centro">#</th>
+                                    <th class="texto-esquerda">Time</th>
+                                    <th class="texto-centro">P</th>
+                                    <th class="texto-centro">J</th>
+                                    <th class="texto-centro">GP</th>
+                                    <th class="texto-centro">GC</th>
+                                    <th class="texto-centro">GP+GC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+
+                    classificacao.forEach((time, index) => {
+                        const isTop4 = top4Scores.includes(time.combinado_gols);
+                        const classeDestaque = isTop4 ? 'destaque-verde' : '';
+
+                        tabelaHTML += `
+                            <tr>
+                                <td class="texto-centro">${index + 1}</td>
+                                <td class="texto-esquerda ${classeDestaque}">${time.time_nome}</td>
+                                <td class="texto-centro">${time.P}</td>
+                                <td class="texto-centro">${time.J}</td>
+                                <td class="texto-centro">${time.GP}</td>
+                                <td class="texto-centro">${time.GC}</td>
+                                <td class="texto-centro ${classeDestaque}">${time.combinado_gols}</td>
+                            </tr>
+                        `;
+                    });
+
+                    tabelaHTML += `</tbody></table>`;
+                    container.innerHTML = tabelaHTML;
+                })
+                .catch(error => {
+                    console.error('Erro ao buscar dados:', error);
+                    container.innerHTML = "<p>Não foi possível carregar a classificação.</p>";
+                });
+        });
+    });
+});
+</script>
+{% endblock %}              

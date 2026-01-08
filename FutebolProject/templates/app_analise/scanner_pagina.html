@@ -1,0 +1,350 @@
+{% extends 'app_analise/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid pb-5">
+    <h3 class="mb-4">Scanner de Jogos (ESPN)</h3>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Buscar Jogos</h6>
+        </div>
+        <div class="card-body scanner-form-container">
+            <form method="POST" action="{% url 'app_analise:scanner-buscar' %}">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-5">
+                        <label for="liga_slug" class="form-label">Slug da Liga (ESPN):</label>
+                        <input type="text" class="form-control" name="liga_slug" id="liga_slug" 
+                               placeholder="ex: eng.1" value="{{ liga_slug_value|default:'' }}" required>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="data_raspagem" class="form-label">Data dos Jogos:</label>
+                        <input type="date" class="form-control" name="data_raspagem" id="data_raspagem" 
+                               value="{{ data_raspagem_value|default:'' }}" required>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Buscar Jogos</button>
+                    </div>
+                </div>
+            </form>
+            
+            {% if logs %}
+            <div class="mt-3 p-2 bg-dark rounded" style="max-height: 200px; overflow-y: auto; font-family: monospace; font-size: 0.85rem;">
+                {% for log in logs %}
+                    <div class="text-white">
+                        {% if 'FALHA' in log or 'ERRO' in log or 'AVISO' in log %}❌{% else %}✅{% endif %} {{ log }}
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if messages %}
+    <div class="row">
+        <div class="col">
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %}" role="alert">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if jogos_encontrados %}
+    <form action="{% url 'app_analise:adicionar_jogos_em_lote' %}" method="POST" id="form-lote">
+        {% csrf_token %}
+        
+        <div class="card shadow mb-4 scanner-form-container">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-success">Jogos Encontrados ({{ jogos_encontrados|length }})</h6>
+                <div>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="toggleCheckboxes(true)">Marcar Todos</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleCheckboxes(false)">Desmarcar Todos</button>
+                </div>
+            </div>
+            <div class="card-body">
+                
+                {% for jogo in jogos_encontrados %}
+                <div class="card mb-3 border-left-primary shadow h-100 py-2 game-card-container" style="background-color: #2c2c2c;">
+                    <div class="card-body">
+                        
+                        <div class="row no-gutters align-items-center mb-3">
+                            <div class="col-auto mr-3">
+                                <input type="checkbox" name="selected_games" value="{{ forloop.counter0 }}" class="game-checkbox" style="transform: scale(1.5); cursor: pointer;" checked>
+                            </div>
+                            <div class="col">
+                                <div class="h5 mb-0 font-weight-bold text-white">
+                                    {{ jogo.nome_casa }} <span class="text-gray-500">vs</span> {{ jogo.nome_fora }}
+                                </div>
+                                <div class="text-xs font-weight-bold text-uppercase mb-1" style="color: #aaa;">
+                                    ID ESPN: {{ jogo.game_id }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr style="border-top: 1px solid #444;">
+
+                        <input type="hidden" name="espn_game_id_{{ forloop.counter0 }}" value="{{ jogo.game_id }}">
+                        
+                        <div class="row mb-2">
+                            <div class="col-md-4">
+                                <label class="text-xs text-white">Liga</label>
+                                <select class="form-control form-control-sm select-liga" name="liga_{{ forloop.counter0 }}" required>
+                                    <option value="">Selecione...</option>
+                                    {% for liga in todas_as_ligas %}
+                                    <option value="{{ liga.id }}" {% if liga.id == jogo.liga_id_encontrada %}selected{% endif %}>
+                                        {{ liga.nome }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="text-xs text-white">Data</label>
+                                <input type="date" class="form-control form-control-sm" name="data_{{ forloop.counter0 }}" value="{{ data_raspagem_value }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="text-xs text-white">Rodada</label>
+                                <input type="number" class="form-control form-control-sm" name="rodada_{{ forloop.counter0 }}" value="1" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="text-xs text-white">Time Casa ({{ jogo.nome_casa }})</label>
+                                <select class="form-control form-control-sm select-time-casa" name="time_casa_{{ forloop.counter0 }}" 
+                                        data-selected-id="{{ jogo.time_casa_id_encontrado|default:'' }}" required>
+                                    <option value="">Carregando...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-xs text-white">Time Fora ({{ jogo.nome_fora }})</label>
+                                <select class="form-control form-control-sm select-time-fora" name="time_fora_{{ forloop.counter0 }}" 
+                                        data-selected-id="{{ jogo.time_fora_id_encontrado|default:'' }}" required>
+                                    <option value="">Carregando...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-block card-header py-2 rounded text-center" 
+                             style="background-color: #444; cursor: pointer;" 
+                             onclick="toggleStats('stats-{{ forloop.counter0 }}')">
+                            <h6 class="m-0 font-weight-bold text-white text-xs">Ver/Editar Estatísticas Raspadas ▼</h6>
+                        </div>
+                        
+                        <div id="stats-{{ forloop.counter0 }}" style="display: none;">
+                            <div class="card-body p-3" style="background-color: #222;">
+                                
+                                <div class="text-xs font-weight-bold text-success mb-3 mt-1 text-center border-bottom border-secondary pb-1">1º TEMPO</div>
+                                
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Gols (1T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="placar_casa_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.placar_casa_1t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="placar_fora_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.placar_fora_1t }}">
+                                    </div>
+                                </div>
+
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Finalizações (1T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="finalizacao_casa_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.finalizacao_casa_1t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="finalizacao_fora_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.finalizacao_fora_1t }}">
+                                    </div>
+                                </div>
+
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Chutes no Gol (1T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="chutes_no_gol_casa_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.chutes_no_gol_casa_1t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="chutes_no_gol_fora_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.chutes_no_gol_fora_1t }}">
+                                    </div>
+                                </div>
+
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Escanteios (1T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="escanteios_casa_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.escanteios_casa_1t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="escanteios_fora_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.escanteios_fora_1t }}">
+                                    </div>
+                                </div>
+
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Cartões Amarelos (1T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="cartoes_amarelos_casa_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.cartoes_amarelos_casa_1t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="cartoes_amarelos_fora_1t_{{ forloop.counter0 }}" value="{{ jogo.stats_1t.cartoes_amarelos_fora_1t }}">
+                                    </div>
+                                </div>
+
+
+                                <div class="text-xs font-weight-bold text-success mb-3 mt-4 text-center border-bottom border-secondary pb-1">2º TEMPO </div>
+
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Gols (2T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="placar_casa_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.placar_casa_2t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="placar_fora_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.placar_fora_2t }}">
+                                    </div>
+                                </div>
+
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Finalizações (2T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="finalizacao_casa_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.finalizacao_casa_2t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="finalizacao_fora_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.finalizacao_fora_2t }}">
+                                    </div>
+                                </div>
+
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Chutes no Gol (2T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="chutes_no_gol_casa_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.chutes_no_gol_casa_2t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="chutes_no_gol_fora_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.chutes_no_gol_fora_2t }}">
+                                    </div>
+                                </div>
+
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Escanteios (2T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="escanteios_casa_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.escanteios_casa_2t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="escanteios_fora_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.escanteios_fora_2t }}">
+                                    </div>
+                                </div>
+
+                                <div class="row no-gutters mb-2">
+                                    <div class="col-12 text-center text-white text-xs mb-1">Cartões Amarelos (2T)</div>
+                                    <div class="col-6 pr-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Casa" name="cartoes_amarelos_casa_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.cartoes_amarelos_casa_2t }}">
+                                    </div>
+                                    <div class="col-6 pl-1">
+                                        <input type="number" class="form-control form-control-sm text-center" placeholder="Fora" name="cartoes_amarelos_fora_2t_{{ forloop.counter0 }}" value="{{ jogo.stats_2t.cartoes_amarelos_fora_2t }}">
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+            <button type="submit" class="btn btn-success btn-lg shadow-lg">
+                <i class="fas fa-save"></i> Cadastrar Jogos Selecionados
+            </button>
+        </div>
+
+    </form>
+    {% endif %}
+</div>
+
+<script>
+    // Função para abrir/fechar estatísticas manualmente
+    function toggleStats(id) {
+        var element = document.getElementById(id);
+        if (element.style.display === "none") {
+            element.style.display = "block";
+        } else {
+            element.style.display = "none";
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        let timesCache = {};
+        const seletoresDeLiga = document.querySelectorAll('.select-liga');
+        const urlBaseTimes = "/api/get-times/"; 
+
+        function toggleCheckboxes(checked) {
+            const checkboxes = document.querySelectorAll('.game-checkbox');
+            checkboxes.forEach(cb => cb.checked = checked);
+        }
+        window.toggleCheckboxes = toggleCheckboxes;
+
+        function preencherTimes(seletorTimeCasa, seletorTimeFora, times) {
+            seletorTimeCasa.innerHTML = '<option value="">Unificar Time da Casa...</option>';
+            seletorTimeFora.innerHTML = '<option value="">Unificar Time de Fora...</option>';
+            
+            const selectedCasaId = seletorTimeCasa.getAttribute('data-selected-id');
+            const selectedForaId = seletorTimeFora.getAttribute('data-selected-id');
+
+            times.forEach(function(time) {
+                seletorTimeCasa.innerHTML += `<option value="${time.id}">${time.nome}</option>`;
+                seletorTimeFora.innerHTML += `<option value="${time.id}">${time.nome}</option>`;
+            });
+
+            if (selectedCasaId && selectedCasaId !== 'None') {
+                seletorTimeCasa.value = selectedCasaId;
+            }
+            if (selectedForaId && selectedForaId !== 'None') {
+                seletorTimeFora.value = selectedForaId;
+            }
+        }
+
+        function buscarTimes(ligaId, seletorTimeCasa, seletorTimeFora) {
+            seletorTimeCasa.innerHTML = '<option value="">Carregando...</option>';
+            seletorTimeFora.innerHTML = '<option value="">Carregando...</option>';
+
+            if (timesCache[ligaId]) {
+                preencherTimes(seletorTimeCasa, seletorTimeFora, timesCache[ligaId]);
+                return;
+            }
+
+            fetch(`${urlBaseTimes}${ligaId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    timesCache[ligaId] = data.times;
+                    preencherTimes(seletorTimeCasa, seletorTimeFora, data.times);
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    seletorTimeCasa.innerHTML = '<option value="">Erro ao carregar</option>';
+                    seletorTimeFora.innerHTML = '<option value="">Erro ao carregar</option>';
+                });
+        }
+
+        seletoresDeLiga.forEach(function(seletorLiga) {
+            seletorLiga.addEventListener('change', function() {
+                const ligaId = this.value;
+                const container = this.closest('.game-card-container');
+                const seletorTimeCasa = container.querySelector('.select-time-casa');
+                const seletorTimeFora = container.querySelector('.select-time-fora');
+
+                if (ligaId) {
+                    buscarTimes(ligaId, seletorTimeCasa, seletorTimeFora);
+                } else {
+                    seletorTimeCasa.innerHTML = '<option value="">Selecione a Liga...</option>';
+                    seletorTimeFora.innerHTML = '<option value="">Selecione a Liga...</option>';
+                }
+            });
+            
+            if (seletorLiga.value) {
+                seletorLiga.dispatchEvent(new Event('change'));
+            }
+        });
+    });
+</script>
+
+{% endblock %}

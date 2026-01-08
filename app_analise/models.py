@@ -1,10 +1,11 @@
-# Path: app_analise/models.py (VERSÃO CORRIGIDA)
-
+from decimal import Decimal
 from django.db import models
 from django.utils import timezone
 from django.db.models import Sum
-from decimal import Decimal
 
+# -------------------------------------------------------------------------
+#                                 CORE (Ligas & Times)
+# -------------------------------------------------------------------------
 
 class Liga(models.Model):
     nome = models.CharField(max_length=100, unique=True, verbose_name="Nome da Liga")
@@ -18,15 +19,22 @@ class Time(models.Model):
 
     def __str__(self):
         return self.nome
+    class Meta:
+        ordering = ['nome']
+
+# -------------------------------------------------------------------------
+#                                 JOGOS & ESTATÍSTICAS
+# -------------------------------------------------------------------------
 
 class Jogo(models.Model):
+    espn_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
     liga = models.ForeignKey(Liga, on_delete=models.CASCADE, verbose_name="Liga")
     rodada = models.IntegerField(verbose_name="Rodada", default=0)
     data = models.DateField(verbose_name="Data do Jogo", default=timezone.now)
     time_casa = models.ForeignKey(Time, on_delete=models.CASCADE, related_name='jogos_casa', verbose_name="Time da Casa")
     time_fora = models.ForeignKey(Time, on_delete=models.CASCADE, related_name='jogos_fora', verbose_name="Time de Fora")
 
-    # Estatísticas do 1º Tempo
+    # 1º Tempo
     placar_casa_1t = models.IntegerField(default=0, verbose_name="Placar Casa 1T")
     placar_fora_1t = models.IntegerField(default=0, verbose_name="Placar Fora 1T")
     finalizacao_casa_1t = models.IntegerField(default=0, verbose_name="Finalizações Casa 1T")
@@ -38,7 +46,7 @@ class Jogo(models.Model):
     cartoes_amarelos_casa_1t = models.IntegerField(default=0, verbose_name="Cartões Amarelos Casa 1T")
     cartoes_amarelos_fora_1t = models.IntegerField(default=0, verbose_name="Cartões Amarelos Fora 1T")
 
-    # Estatísticas do 2º Tempo
+    # 2º Tempo
     placar_casa_2t = models.IntegerField(default=0, verbose_name="Placar Casa 2T")
     placar_fora_2t = models.IntegerField(default=0, verbose_name="Placar Fora 2T")
     finalizacao_casa_2t = models.IntegerField(default=0, verbose_name="Finalizações Casa 2T")
@@ -50,7 +58,7 @@ class Jogo(models.Model):
     cartoes_amarelos_casa_2t = models.IntegerField(default=0, verbose_name="Cartões Amarelos Casa 2T")
     cartoes_amarelos_fora_2t = models.IntegerField(default=0, verbose_name="Cartões Amarelos Fora 2T")
 
-    # Totais (Armazenados para facilitar consultas)
+    # Totais
     placar_casa_total = models.IntegerField(default=0)
     placar_fora_total = models.IntegerField(default=0)
     finalizacao_casa_total = models.IntegerField(default=0)
@@ -65,16 +73,30 @@ class Jogo(models.Model):
     def __str__(self):
         return f"{self.time_casa} vs {self.time_fora} em {self.data}"
 
+class StatSet(models.Model):
+    game = models.ForeignKey(Jogo, on_delete=models.CASCADE, related_name='stats')
+    stat_type = models.CharField(max_length=10) 
+    data = models.JSONField(default=dict) 
+
+    class Meta:
+        unique_together = ('game', 'stat_type') 
+
+    def __str__(self):
+        return f"{self.game} - {self.stat_type}"
+
+# -------------------------------------------------------------------------
+#                                 ANÁLISE E MÉDIAS
+# -------------------------------------------------------------------------
+
 class AnaliseTime(models.Model):
     time = models.OneToOneField(Time, on_delete=models.CASCADE, primary_key=True)
     liga = models.ForeignKey(Liga, on_delete=models.CASCADE, null=True, blank=True)
     
-    # Contagem de jogos
     jogos_casa = models.IntegerField(default=0)
     jogos_fora = models.IntegerField(default=0)
     jogos = models.IntegerField(default=0)
 
-    # --- Médias de Placar ---
+    # Médias Placar
     media_placar_casa_1t = models.FloatField(default=0.0)
     media_placar_fora_1t = models.FloatField(default=0.0)
     media_placar_geral_1t = models.FloatField(default=0.0)
@@ -85,7 +107,7 @@ class AnaliseTime(models.Model):
     media_placar_fora_total = models.FloatField(default=0.0)
     media_placar_geral_total = models.FloatField(default=0.0)
 
-    # --- Médias de Finalização ---
+    # Médias Finalização
     media_finalizacao_casa_1t = models.FloatField(default=0.0)
     media_finalizacao_fora_1t = models.FloatField(default=0.0)
     media_finalizacao_geral_1t = models.FloatField(default=0.0)
@@ -96,7 +118,7 @@ class AnaliseTime(models.Model):
     media_finalizacao_fora_total = models.FloatField(default=0.0)
     media_finalizacao_geral_total = models.FloatField(default=0.0)
 
-    # --- Médias de Chutes no Gol ---
+    # Médias Chutes no Gol
     media_chutes_no_gol_casa_1t = models.FloatField(default=0.0)
     media_chutes_no_gol_fora_1t = models.FloatField(default=0.0)
     media_chutes_no_gol_geral_1t = models.FloatField(default=0.0)
@@ -107,7 +129,7 @@ class AnaliseTime(models.Model):
     media_chutes_no_gol_fora_total = models.FloatField(default=0.0)
     media_chutes_no_gol_geral_total = models.FloatField(default=0.0)
 
-    # --- Médias de Escanteios ---
+    # Médias Escanteios
     media_escanteios_casa_1t = models.FloatField(default=0.0)
     media_escanteios_fora_1t = models.FloatField(default=0.0)
     media_escanteios_geral_1t = models.FloatField(default=0.0)
@@ -118,7 +140,7 @@ class AnaliseTime(models.Model):
     media_escanteios_fora_total = models.FloatField(default=0.0)
     media_escanteios_geral_total = models.FloatField(default=0.0)
 
-    # --- Médias de Cartões Amarelos ---
+    # Médias Cartões Amarelos
     media_cartoes_amarelos_casa_1t = models.FloatField(default=0.0)
     media_cartoes_amarelos_fora_1t = models.FloatField(default=0.0)
     media_cartoes_amarelos_geral_1t = models.FloatField(default=0.0)
@@ -132,6 +154,45 @@ class AnaliseTime(models.Model):
     def __str__(self):
         return f"Estatísticas de {self.time.nome}"
 
+class AnalisePreJogo(models.Model):
+    jogo = models.ForeignKey('Jogo', on_delete=models.CASCADE, related_name='analises_pre_jogo')
+    mercado = models.CharField(max_length=100)
+    probabilidade_calculada = models.FloatField()
+    resultado_real = models.CharField(max_length=50, blank=True, null=True)
+    foi_acerto = models.BooleanField(null=True, blank=True)
+    data_analise = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        status = "Pendente"
+        if self.foi_acerto is True:
+            status = "Acerto"
+        elif self.foi_acerto is False:
+            status = "Erro"
+        return f"Análise de {self.jogo}: {self.mercado} ({self.probabilidade_calculada}%) - Status: {status}"
+
+    class Meta:
+        unique_together = ('jogo', 'mercado')
+        ordering = ['-jogo__data', 'mercado']
+
+class Destaque(models.Model):
+    liga = models.ForeignKey(Liga, on_delete=models.CASCADE)
+    time = models.ForeignKey(Time, on_delete=models.CASCADE)
+    quesito = models.CharField(max_length=100, verbose_name="Quesito/Mercado")
+    acertos = models.IntegerField(default=0)
+    total_jogos = models.IntegerField(default=10)
+    percentual = models.FloatField(default=0.0)
+    data_calculo = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.time.nome} - {self.quesito} ({self.acertos}/{self.total_jogos})"
+
+    class Meta:
+        ordering = ['-percentual', '-acertos'] 
+
+# -------------------------------------------------------------------------
+#                                 GESTÃO DE BANCAS
+# -------------------------------------------------------------------------
+
 class Banca(models.Model):
     nome = models.CharField(max_length=100, unique=True, verbose_name="Nome da Banca")
     valor_inicial = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Valor Inicial (R$)")
@@ -141,9 +202,7 @@ class Banca(models.Model):
         return self.nome
 
 class Aposta(models.Model):
-    # Adicionamos a relação com a Banca
     banca = models.ForeignKey(Banca, on_delete=models.CASCADE, related_name='apostas')
-
     RESULTADO_CHOICES = [ ('GREEN', 'Green'), ('RED', 'Red'), ('VOID', 'Anulada'), ('PENDING', 'Pendente'), ]
     data = models.DateTimeField(default=timezone.now, verbose_name="Data da Aposta")
     evento = models.CharField(max_length=80, verbose_name="Evento Esportivo")
@@ -167,8 +226,16 @@ class Aposta(models.Model):
             self.retorno = 0.00
         super().save(*args, **kwargs)
 
+class Mercado(models.Model):
+    nome = models.CharField(max_length=100, unique=True)
+
+    class Meta:
+        ordering = ['nome'] 
+
+    def __str__(self):
+        return self.nome
+
 class Configuracao(models.Model):
-    # CORREÇÃO: Usar string para o default de DecimalField é a melhor prática
     banca_inicial = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('250.00'))
 
     def __str__(self):

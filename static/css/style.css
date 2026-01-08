@@ -1,0 +1,2570 @@
+/* =================================== */
+/* DEFINIÇÃO DOS TEMAS (CLARO E ESCURO) */
+/* =================================== */
+
+/* TEMA CLARO (Padrão) */
+:root {
+  --cor-fundo: #f0f2f5;
+  --cor-texto-principal: #212529;
+  --cor-texto-secundario: #6c757d;
+  --cor-card: #ffffff;
+  --cor-primaria: #069c56;
+  --cor-texto-nav: rgba(255, 255, 255, 0.85);
+  --cor-texto-nav-hover: white;
+  --cor-borda: #dee2e6;
+}
+
+/* TEMA ESCURO */
+body.dark-mode {
+  --cor-fundo: #212529;
+  --cor-texto-principal: #f8f9fa;
+  --cor-texto-secundario: #adb5bd;
+  --cor-card: #343a40;
+  --cor-borda: #495057;
+}
+
+/* ======================================== */
+/* ESTILOS GERAIS                          */
+/* ======================================== */
+
+body {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto-principal);
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* --- Barra de Navegação --- */
+.navbar-custom {
+    background-color: var(--cor-primaria);
+}
+.navbar-custom .nav-link { color: var(--cor-texto-nav); }
+.navbar-custom .nav-link:hover, .navbar-custom .nav-link.active { color: var(--cor-texto-nav-hover); }
+.navbar-custom .nav-link::after { background-color: var(--cor-texto-nav-hover); }
+
+/* ======================================================= */
+/* AJUSTES FINOS E REGRAS ESPECÍFICAS                      */
+/* ======================================================= */
+
+/* TÍTULO PRINCIPAL */
+.dashboard-principal-title {
+  /* Define uma lista de fontes modernas. O navegador usará a primeira que encontrar. */
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; 
+  
+  /* Deixa a fonte mais fina e elegante, como no seu print de referência */
+  font-weight: 600; 
+  
+  /* Um cinza escuro para o modo claro */
+  color: #495057; 
+
+  /* Ajustes de tamanho e espaçamento para dar destaque */
+  font-size: 2.2rem;
+  margin-bottom: 1rem;
+}
+
+/* Garante que o título fique branco no modo escuro */
+body.dark-mode .dashboard-principal-title {
+    color: var(--cor-texto-principal);
+}
+
+
+/* ======================================== */
+/* CARDS DE INDICADORES (KPIs) - HOME PAGE  */
+/* ======================================== */
+
+.kpi-card {
+    background-color: var(--cor-card);
+    border: 1px solid var(--cor-borda);
+    color: var(--cor-texto-principal);
+    border-radius: 10px;
+    text-align: center;
+    height: 100%;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+
+/* AJUSTE DE TAMANHO: Reduz o espaçamento interno */
+.kpi-card .card-body {
+    padding: 0.75rem; 
+}
+
+/* AJUSTE DE TAMANHO: Reduz a margem e o tamanho do título */
+.kpi-card .card-title {
+    font-size: 0.9rem; /* Texto do título um pouco menor */
+    color: var(--cor-texto-secundario);
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 0.25rem; /* Menos espaço abaixo do título */
+}
+
+/* AJUSTE DE TAMANHO: Reduz o tamanho da fonte do valor principal */
+.kpi-card .card-text.display-6 {
+    font-size: 1.9rem; /* Tamanho do número reduzido */
+    font-weight: 700;
+    margin-bottom: 0; /* Remove margem de baixo */
+}
+
+
+/* --- Regras de cor para os valores (Mantém o que já funciona) --- */
+.kpi-card .text-success { color: var(--cor-sucesso) !important; }
+.kpi-card .text-danger { color: var(--cor-perigo) !important; }
+
+/* --- Regras para o MODO ESCURO (Mantém o que já funciona) --- */
+body.dark-mode .kpi-card {
+    background-color: var(--cor-card) !important;
+    border-color: var(--cor-borda) !important;
+}
+body.dark-mode .kpi-card .card-title {
+    color: var(--cor-texto-secundario) !important;
+}
+body.dark-mode .kpi-card .card-text {
+    color: var(--cor-texto-principal) !important;
+}
+body.dark-mode .kpi-card .text-success {
+    color: #20c997 !important;
+}
+body.dark-mode .kpi-card .text-danger {
+    color: #ff6b81 !important;
+}
+
+
+/* REGRAS ESPECÍFICAS PARA O MODO ESCURO */
+body.dark-mode .kpi-card {
+    background-color: var(--cor-card) !important;
+    border-color: var(--cor-borda) !important;
+}
+body.dark-mode .kpi-card .card-title {
+    color: var(--cor-texto-secundario) !important;
+}
+body.dark-mode .kpi-card .card-text {
+    color: var(--cor-texto-principal) !important;
+}
+
+/* Regras para o calendário e bloco de análise */
+body.dark-mode .card-header-custom {
+    background-color: var(--cor-primaria);
+    color: white;
+    font-weight: 500;
+}
+body.dark-mode .bg-dark { /* Para o fundo do calendário e da análise comparativa */
+    background-color: var(--cor-card) !important;
+}
+body.dark-mode .text-white {
+    color: var(--cor-texto-principal) !important;
+}
+
+
+/* OUTROS COMPONENTES (Formulários, botões, etc.) */
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+    background-color: var(--cor-card);
+    border-color: var(--cor-borda);
+    color: var(--cor-texto-principal);
+}
+
+body.dark-mode .btn-primary,
+body.dark-mode .btn-success {
+    color: white;
+}   
+
+/* ======================================================= */
+/* AJUSTES FINAIS PARA O CALENDÁRIO NO MODO ESCURO      */
+/* ======================================================= */
+
+/* Força o fundo e a cor do texto para elementos de tabela dentro de um card */
+/* Isso vai corrigir o cabeçalho do mês, os dias da semana e os dias vazios */
+body.dark-mode .card table,
+body.dark-mode .card th,
+body.dark-mode .card td {
+    background-color: var(--cor-card) !important;
+    color: var(--cor-texto-principal) !important;
+    border-color: var(--cor-borda) !important;
+}
+
+/* Deixa os nomes dos dias da semana (Dom, Seg, etc.) com um cinza mais suave */
+body.dark-mode .card thead th {
+     color: var(--cor-texto-secundario) !important;
+}
+
+/* Garante que o dropdown "Filtrar por Banca" também fique escuro */
+body.dark-mode .card .form-select {
+    background-color: #495057 !important; /* Um cinza um pouco mais escuro para destaque */
+    color: var(--cor-texto-principal) !important;
+    border-color: var(--cor-borda) !important;
+}
+
+/* ======================================================= */
+/* CORREÇÃO FINAL: DIAS VAZIOS DO CALENDÁRIO         */
+/* ======================================================= */
+
+/* Esta regra é específica para as células do corpo do calendário (tbody)
+   e garante que os dias sem resultados fiquem escuros. */
+body.dark-mode .card tbody td {
+    background-color: var(--cor-card) !important;
+    border-color: var(--cor-borda) !important;
+    color: var(--cor-texto-secundario) !important; /* Deixa os números dos dias com um cinza suave */
+}
+
+.kpi-card { background-color: var(--cor-card); border: 1px solid var(--cor-borda); border-radius: 10px; padding: 15px; text-align: center; height: 100%; }
+.kpi-title { font-size: .8em; color: var(--cor-texto-secundario); text-transform: uppercase; font-weight: 700; }
+.kpi-value { font-size: 1.7em; font-weight: 700; color: var(--cor-texto-principal); }
+.positive { color: var(--cor-sucesso); }
+.negative { color: var(--cor-perigo); }
+
+.card { border: none; border-radius: 12px; background-color: var(--cor-card); color: var(--cor-texto-principal); }
+.card:not(.kpi-card) { box-shadow: 0 4px 12px rgba(0,0,0,.08); transition: all .3s ease-in-out; }
+.card:not(.kpi-card):hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,.12); }
+
+.card-header { background-color: var(--cor-primaria); color: #fff; border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom: none; text-align: center; }
+.card-header h3 { font-size: 1.2rem; }
+
+.calendar-grid { border-collapse: separate; border-spacing: 5px; width: 100%; }
+.calendar-grid td, .calendar-grid th { border: 1px solid var(--cor-borda); padding: 5px; width: 14.2%; height: 120px; text-align: left; vertical-align: top; border-radius: 8px; transition: background-color .2s ease; background-color: var(--cor-card); }
+.calendar-grid th { background-color: transparent; text-align: center; height: auto; border: none; font-weight: 600; color: var(--cor-texto-secundario); }
+.calendar-grid .day-number { color: var(--cor-texto-secundario); font-weight: 700; }
+.calendar-grid .other-month { background-color: var(--cor-calendario-outro-mes); opacity: .7; }
+
+.day-result { padding: 10px; border-radius: 8px; color: #fff; text-align: center; font-weight: 700; }
+.day-result.positive { background-color: var(--cor-sucesso); }
+.day-result.negative { background-color: var(--cor-perigo); }
+
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+    background-color: var(--cor-card);
+    border-color: var(--cor-borda);
+    color: var(--cor-texto-principal);
+}
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'PAINEL.HTML' (COMPARADOR)       */
+/* ================================================== */
+
+/* --- Título Principal da Página --- */
+.page-title-container {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+.section-title {
+    display: inline-block;
+    padding: 0.5rem 2rem;
+    border-radius: 50px;
+    background-color: var(--cor-primaria); /* Usa a variável do verde */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    color: white;
+}
+
+
+/* --- Estrutura dos Cards de Comparação --- */
+.comparison-card {
+    background-color: var(--cor-card); /* Variável */
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    height: 100%;
+    overflow: hidden;
+    padding: 0;
+}
+
+.team-header {
+    background-color: var(--cor-primaria); /* Variável */
+    color: white;
+    padding: 1rem 1.5rem; 
+    text-align: center;
+}
+.team-header h4 {
+    font-size: 1.5rem;
+    margin-bottom: 0;
+}
+
+.comparison-table th {
+    background-color: var(--cor-fundo); /* Variável */
+}
+
+.text-conceded {
+    color: var(--cor-perigo); /* Variável */
+}
+
+/* --- Card de Probabilidade --- */
+.probability-card {
+    background-color: var(--cor-calendario-outro-mes); /* Cinza claro do tema */
+    border-left: 5px solid var(--cor-primaria); /* Variável */
+    padding: 1.5rem;
+}
+
+.probability-bar-container {
+    background-color: var(--cor-borda); /* Variável */
+    border-radius: 50px;
+    height: 22px;
+    overflow: hidden;
+}
+.probability-bar {
+    background-color: var(--cor-sucesso); /* Variável */
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: bold;
+    transition: width 0.5s ease-in-out;
+}
+
+
+/* ============================================== */
+/* AJUSTES PARA O MODO ESCURO (PÁGINA DO PAINEL)  */
+/* ============================================== */
+
+body.dark-mode .comparison-table {
+    color: var(--cor-texto-principal);
+}
+
+body.dark-mode .comparison-table th {
+    background-color: var(--cor-fundo);
+    border-color: var(--cor-borda);
+}
+
+body.dark-mode .probability-card {
+    background-color: var(--cor-card);
+}
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'RANKING.HTML' (CORRIGIDO)       */
+/* ================================================== */
+
+.filters-card { 
+    background-color: var(--cor-card);
+    padding: 1.5rem; 
+    margin-bottom: 2rem; 
+    max-width: 500px; 
+    margin-left: auto; 
+    margin-right: auto;
+    border-radius: 8px; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+}
+
+#rankings-grid { 
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1rem; 
+}
+
+.ranking-card { 
+    background-color: var(--cor-card);
+    border-radius: 8px; 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07); 
+    padding: 0.75rem; 
+    text-align: center;
+    border-left: 5px solid transparent; /* Borda padrão transparente */
+    transition: border-color 0.3s;
+}
+
+/* --- Bordas e Cores para Cards Positivos/Negativos --- */
+.ranking-card.is-positive { 
+    border-left-color: var(--cor-sucesso); 
+}
+.ranking-card.is-negative { 
+    border-left-color: var(--cor-perigo); 
+}
+
+.ranking-card .card-title { 
+    color: var(--cor-texto-principal);
+    font-size: 0.9rem; 
+    font-weight: bold; 
+    min-height: 40px; 
+}
+
+.ranking-card .stat-value { 
+    font-size: 1.75rem; 
+    font-weight: bold; 
+    margin: 0.5rem 0;
+    color: var(--cor-texto-principal); /* Cor padrão do texto */
+}
+
+/* Colore o número APENAS se for positivo ou negativo */
+.ranking-card.is-positive .stat-value { 
+    color: var(--cor-sucesso); 
+}
+.ranking-card.is-negative .stat-value { 
+    color: var(--cor-perigo); 
+}
+
+.ranking-card .stat-label { 
+    font-size: 0.8rem; 
+    color: var(--cor-texto-secundario);
+}
+
+.ranking-card .team-info h5 {
+    color: var(--cor-texto-principal);
+}
+
+
+/* --- Ajustes para o MODO ESCURO --- */
+body.dark-mode .filters-card,
+body.dark-mode .ranking-card {
+    border: 1px solid var(--cor-borda);
+}
+
+/* Mantém as bordas coloridas visíveis no modo escuro */
+body.dark-mode .ranking-card.is-positive { 
+    border-left: 5px solid var(--cor-sucesso); 
+}
+body.dark-mode .ranking-card.is-negative { 
+    border-left: 5px solid var(--cor-perigo); 
+}
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'TESTE_CARD.HTML'                */
+/* ================================================== */
+
+.probability-bar-container {
+    background-color: var(--cor-borda); /* Traduzido */
+    border-radius: 50px;
+    height: 22px;
+    overflow: hidden;
+}
+
+.probability-bar {
+    background-color: var(--cor-sucesso); /* Traduzido */
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: bold;
+    transition: width 0.5s ease-in-out;
+}
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'VER_JOGOS_LIGA.HTML'            */
+/* ================================================== */
+
+/* Regra para forçar o fundo verde nos cabeçalhos de tabela */
+.table-header-success th {
+    background-color: var(--cor-primaria);
+    color: white;
+}
+
+
+.kpi-card{background-color:#f8f9fa;border:1px solid #e9ecef;border-radius:10px;padding:15px;text-align:center;height:100%}.kpi-title{font-size:.8em;color:#6c757d;text-transform:uppercase;font-weight:700}.kpi-value{font-size:1.7em;font-weight:700}.positive{color:#198754}.negative{color:#dc3545}.kpi-value.positive{color:#20c997}.kpi-value.negative{color:#ff6b81}.card{border:none;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:all .3s ease-in-out}.card:not(.kpi-card):hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,.12)}.card-header{background:linear-gradient(45deg,#28a745,#218838);color:#fff;border-top-left-radius:12px;border-top-right-radius:12px;border-bottom:none; text-align: center;}.card-header h3{text-shadow:1px 1px 2px rgba(0,0,0,.3);font-size:1.2rem}.calendar-grid{border-collapse:separate;border-spacing:5px;width:100%}.calendar-grid td,.calendar-grid th{border:1px solid #eee;padding:5px;width:14.2%;height:120px;text-align:left;vertical-align:top;border-radius:8px;transition:background-color .2s ease}.calendar-grid th{background-color:transparent;text-align:center;height:auto;border:none;font-weight:600}.calendar-grid .day-number{font-size:.9em;color:#555;font-weight:700}.calendar-grid .other-month{background-color:#f8f9fa;opacity:.7}.day-result{padding:10px;border-radius:8px;color:#fff;text-align:center;font-weight:700;cursor:pointer;transition:transform .2s ease}.day-result:hover{transform:scale(1.05)}.day-result.positive{background-color:#28a745;box-shadow:0 2px 5px rgba(40,167,69,.5)}.day-result.negative{background-color:#dc3545;box-shadow:0 2px 5px rgba(220,53,69,.5)}.day-result .percent{font-size:1.2em}.day-result .label{font-size:.7em;text-transform:uppercase}.calendar-grid td:not(.other-month):hover{background-color:#e9ecef}#compare-btn{transition:all .2s ease}#compare-btn:hover{filter:brightness(1.1);transform:scale(1.02)}
+
+
+/* =================================== */
+/* DEFINIÇÃO DOS TEMAS (CLARO E ESCURO) */
+/* =================================== */
+:root {
+  --cor-fundo: #f0f2f5;
+  --cor-texto-principal: #212529;
+  --cor-texto-secundario: #6c757d;
+  --cor-card: #ffffff;
+  --cor-primaria: #069c56;
+  --cor-texto-nav: rgba(255, 255, 255, 0.85);
+  --cor-borda: #dee2e6;
+  --cor-calendario-outro-mes: #f8f9fa;
+  --cor-sucesso: #198754;
+  --cor-perigo: #dc3545;
+}
+body.dark-mode {
+  --cor-fundo: #212529;
+  --cor-texto-principal: #f8f9fa;
+  --cor-texto-secundario: #adb5bd;
+  --cor-card: #343a40;
+  --cor-borda: #495057;
+  --cor-calendario-outro-mes: #2c3034;
+}
+
+/* ======================================== */
+/* ESTILOS GERAIS                          */
+/* ======================================== */
+body {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto-principal);
+    transition: background-color 0.3s, color 0.3s;
+}
+.navbar-custom { background-color: var(--cor-primaria); }
+.navbar-custom .nav-link { color: var(--cor-texto-nav); }
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'HOME.HTML' (CALENDÁRIO, ETC)    */
+/* ================================================== */
+.kpi-card { background-color: var(--cor-card); border: 1px solid var(--cor-borda); border-radius: 10px; padding: 15px; text-align: center; height: 100%; }
+.kpi-title { font-size: .8em; color: var(--cor-texto-secundario); text-transform: uppercase; font-weight: 700; }
+.kpi-value { font-size: 1.7em; font-weight: 700; color: var(--cor-texto-principal); }
+.positive { color: var(--cor-sucesso); }
+.negative { color: var(--cor-perigo); }
+.card { border: none; border-radius: 12px; background-color: var(--cor-card); color: var(--cor-texto-principal); }
+.card-header { background-color: var(--cor-primaria); color: #fff; border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom: none; text-align: center; }
+.calendar-grid { border-collapse: separate; border-spacing: 5px; width: 100%; max-width: 850px; margin: 0 auto;}
+.calendar-grid td, .calendar-grid th { border: 1px solid var(--cor-borda); padding: 5px; width: 14.2%; height: 120px; text-align: left; vertical-align: top; border-radius: 8px; transition: background-color .2s ease; background-color: var(--cor-card); }
+.calendar-grid th { background-color: transparent; text-align: center; height: auto; border: none; font-weight: 600; color: var(--cor-texto-secundario); }
+.calendar-grid .day-number { color: var(--cor-texto-secundario); font-weight: 700; }
+.calendar-grid .other-month { background-color: var(--cor-calendario-outro-mes); opacity: .7; }
+.day-result { padding: 10px; border-radius: 8px; color: #fff; text-align: center; font-weight: 700; }
+.day-result.positive { background-color: var(--cor-sucesso); }
+.day-result.negative { background-color: var(--cor-perigo); }
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'PAINEL.HTML' (COMPARADOR)       */
+/* ================================================== */
+.page-title-container { text-align: center; margin-bottom: 1.5rem; }
+.section-title { display: inline-block; padding: 0.5rem 2rem; border-radius: 50px; background-color: var(--cor-primaria); box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: white; }
+.comparison-card { background-color: var(--cor-card); border-radius: 8px; height: 100%; overflow: hidden; padding: 0; }
+.team-header { background-color: var(--cor-primaria); color: white; padding: 1rem 1.5rem; text-align: center; }
+.comparison-table th { background-color: var(--cor-fundo); }
+.text-conceded { color: var(--cor-perigo); }
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'RANKING.HTML'                   */
+/* ================================================== */
+.filters-card { background-color: var(--cor-card); padding: 1.5rem; margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; border-radius: 8px; }
+#rankings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.ranking-card { background-color: var(--cor-card); border-radius: 8px; padding: 0.75rem; text-align: center; border-left: 5px solid transparent; transition: border-color 0.3s; }
+.ranking-card.is-positive { border-left-color: var(--cor-sucesso); }
+.ranking-card.is-negative { border-left-color: var(--cor-perigo); }
+.ranking-card .card-title { color: var(--cor-texto-principal); font-size: 0.9rem; font-weight: bold; min-height: 40px; }
+.ranking-card .stat-value { font-size: 1.75rem; font-weight: bold; margin: 0.5rem 0; color: var(--cor-texto-principal); }
+.ranking-card.is-positive .stat-value { color: var(--cor-sucesso); }
+.ranking-card.is-negative .stat-value { color: var(--cor-perigo); }
+.ranking-card .stat-label { font-size: 0.8rem; color: var(--cor-texto-secundario); }
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'TESTE_CARD.HTML' / 'VER_JOGOS'  */
+/* ================================================== */
+.probability-bar-container { background-color: var(--cor-borda); border-radius: 50px; height: 22px; overflow: hidden; }
+.probability-bar { background-color: var(--cor-sucesso); height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; font-weight: bold; }
+.table-header-success th { background-color: var(--cor-primaria); color: white; }
+
+/* ============================================== */
+/* AJUSTES GERAIS PARA O MODO ESCURO              */
+/* ============================================== */
+body.dark-mode .card,
+body.dark-mode .list-group-item { background-color: var(--cor-card); border-color: var(--cor-borda); }
+body.dark-mode .form-control,
+body.dark-mode .form-select { background-color: var(--cor-card); border-color: var(--cor-borda); color: var(--cor-texto-principal); }
+body.dark-mode .calendar-grid tbody td { background-color: var(--cor-card) !important; border-color: var(--cor-borda) !important; color: var(--cor-texto-secundario) !important; }
+
+
+/* ======================================================= */
+/* AJUSTE FINAL: Cor Positiva (Verde) no Modo Escuro      */
+/* ======================================================= */
+
+body.dark-mode .text-success {
+    color: #20c997 !important; /* Um tom de verde mais claro e vibrante */
+}
+
+/* Opcional: Se quiser um vermelho um pouco mais vivo no modo escuro também */
+body.dark-mode .text-danger {
+    color: #ff6b81 !important;
+}
+
+/* ======================================================= */
+/* CORREÇÃO FINALÍSSIMA: Cores Positivo/Negativo nos Cards */
+/* ======================================================= */
+
+/* Esta regra super-específica garante que a cor correta seja aplicada
+   mesmo no modo escuro, vencendo qualquer outra regra. */
+
+/* Para os cards com valor POSITIVO */
+body.dark-mode .kpi-card .card-text.text-success {
+    color: #20c997 !important; /* Verde vibrante */
+}
+
+/* Para os cards com valor NEGATIVO */
+body.dark-mode .kpi-card .card-text.text-danger {
+    color: #ff6b81 !important; /* Vermelho vibrante */
+}
+
+/* Para garantir que o texto sem cor definida fique branco */
+body.dark-mode .kpi-card .card-text {
+    color: var(--cor-texto-principal) !important;
+}
+
+/* ======================================================= */
+/* AJUSTE FINAL: Texto da Lista 'Pontos Fortes'         */
+/* ======================================================= */
+
+/* Deixa o texto da lista mais claro e um pouco mais grosso no modo escuro */
+body.dark-mode .list-group-item {
+    color: var(--cor-texto-principal) !important; /* Força o texto a ficar claro */
+    font-weight: 500 !important; /* Deixa a fonte um pouco mais espessa (normal é 400) */
+}
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'ANÁLISE DE TIMES' (TABELAS)     */
+/* ================================================== */
+
+.comparison-table {
+    color: var(--cor-texto-principal);
+    background-color: var(--cor-card);
+    border-color: var(--cor-borda);
+}
+
+/* Estilo para as células da tabela */
+.comparison-table th,
+.comparison-table td {
+    color: var(--cor-texto-principal);
+    background-color: var(--cor-card);
+    border-color: var(--cor-borda);
+}
+
+/* Cabeçalho da tabela (1º Tempo, 2º Tempo, Total) */
+.comparison-table thead th {
+    /* A linha vermelha que você usa */
+    border-bottom: 2px solid #dc3545; 
+}
+
+
+/* ================================================== */
+/* AJUSTES PARA O MODO ESCURO (TABELAS)               */
+/* ================================================== */
+
+body.dark-mode .comparison-table,
+body.dark-mode .comparison-table th,
+body.dark-mode .comparison-table td {
+    color: var(--cor-texto-principal) !important;
+    background-color: var(--cor-card) !important;
+    border-color: var(--cor-borda) !important;
+}
+
+/* Garante que o texto dentro dos cabeçalhos também fique claro */
+body.dark-mode .team-header h4 {
+    color: white;
+}
+
+/* Deixa a linha vermelha um pouco mais vibrante no escuro (opcional) */
+body.dark-mode .comparison-table thead th {
+    border-bottom: 2px solid #ff6b81;
+}
+
+/* ================================================== */
+/* ESTILOS DA PÁGINA 'PAINEL.HTML' (COMPARADOR)       */
+/* ================================================== */
+
+/* --- Título Principal da Página --- */
+.page-title-container { 
+    text-align: center; 
+    margin-bottom: 1.5rem; 
+}
+.section-title { 
+    display: inline-block; 
+    padding: 0.5rem 2rem; 
+    border-radius: 50px; 
+    background-color: var(--cor-primaria); 
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+    color: white; 
+}
+
+/* --- Card de Comparação e Tabela --- */
+.comparison-card {
+    background-color: var(--cor-card); 
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+    height: 100%;
+    overflow: hidden; 
+    padding: 0;
+}
+
+.team-header {
+    background-color: var(--cor-primaria);
+    color: white;
+    padding: 1rem 1.5rem; 
+    text-align: center;
+}
+.team-header h4 {
+    font-size: 1.5rem;
+    margin-bottom: 0;
+}
+
+.comparison-table { 
+    margin-bottom: 0;
+    color: var(--cor-texto-principal);
+}
+.comparison-table th { 
+    background-color: var(--cor-calendario-outro-mes); /* Fundo cinza claro no tema claro */
+    color: var(--cor-texto-principal);
+}
+.comparison-table .stat-name {
+    text-align: left; 
+    font-weight: 500; 
+    padding-left: 1rem;
+}
+.text-conceded { color: var(--cor-perigo); }
+
+/* --- Card de Probabilidade --- */
+.probability-card { 
+    background-color: var(--cor-card);
+    
+}
+
+.probability-bar-container { 
+    background-color: var(--cor-borda); 
+    border-radius: 50px; 
+    height: 22px; 
+    overflow: hidden; 
+}
+.probability-bar {
+    background-color: var(--cor-sucesso);
+    /* O resto já estava bom */
+    height: 100%; display: flex; align-items: center; justify-content: center; color: white;
+    font-size: 0.8rem; font-weight: bold; transition: width 0.5s ease-in-out;
+}
+
+
+/* ============================================== */
+/* AJUSTES PARA O MODO ESCURO (PÁGINA DO PAINEL)  */
+/* ============================================== */
+
+body.dark-mode .comparison-table {
+    color: var(--cor-texto-principal);
+}
+
+body.dark-mode .comparison-table th,
+body.dark-mode .comparison-table td {
+    border-color: var(--cor-borda);
+}
+
+body.dark-mode .comparison-table th {
+    background-color: var(--cor-fundo);
+}
+
+body.dark-mode .probability-card {
+    background-color: var(--cor-card);
+}
+
+/* ======================================================= */
+/* AJUSTES FINAIS: Tabelas e Rodapés de Card (Card-Footer) */
+/* ======================================================= */
+
+/* Estiliza as tabelas no modo escuro */
+body.dark-mode .table {
+    --bs-table-bg: var(--cor-card); /* Fundo da tabela */
+    --bs-table-striped-bg: #32383e; /* Cor da linha alternada (zebrada) */
+    --bs-table-color: var(--cor-texto-principal); /* Cor do texto */
+    --bs-table-border-color: var(--cor-borda); /* Cor da borda */
+    --bs-table-hover-bg: #3e444a; /* Cor ao passar o mouse */
+}
+
+/* Estiliza o cabeçalho da tabela no modo escuro */
+body.dark-mode .table thead th {
+    background-color: #495057; /* Um cinza um pouco mais escuro para o header */
+    color: var(--cor-texto-principal);
+}
+
+/* Estiliza o rodapé do card (onde fica o "Resultado Líquido por Mercado") */
+body.dark-mode .card-footer,
+body.dark-mode .bg-light { /* A classe .bg-light precisa ser sobrescrita */
+    background-color: var(--cor-card) !important;
+    border-top-color: var(--cor-borda) !important;
+}
+
+/* Garante que os textos dentro do rodapé também fiquem claros */
+body.dark-mode .card-footer,
+body.dark-mode .card-footer h6,
+body.dark-mode .card-footer h4 {
+    color: var(--cor-texto-principal) !important;
+}
+
+/* ================================================================= */
+/* CORREÇÃO FINAL: Cores no "Resultado Líquido por Mercado"         */
+/* ================================================================= */
+
+/* Garante que os títulos h6 e h4 no rodapé do card tenham a cor
+   correta de SUCESSO (verde) no modo escuro. */
+body.dark-mode .card-footer h6.text-success,
+body.dark-mode .card-footer h4.text-success {
+    color: #20c997 !important; /* Verde vibrante */
+}
+
+/* Garante a cor correta de PERIGO (vermelho) no modo escuro. */
+body.dark-mode .card-footer h6.text-danger,
+body.dark-mode .card-footer h4.text-danger {
+    color: #ff6b81 !important; /* Vermelho vibrante */
+}
+
+/* ======================================================= */
+/* REGRA FINAL E ABRANGENTE PARA TODOS OS FORMULÁRIOS      */
+/* ======================================================= */
+
+/* Esta regra garante que todos os inputs, selects e textareas
+   fiquem com o estilo escuro quando o dark-mode estiver ativo. */
+
+body.dark-mode input[type="text"],
+body.dark-mode input[type="number"],
+body.dark-mode input[type="date"],
+body.dark-mode input[type="datetime-local"],
+body.dark-mode select,
+body.dark-mode textarea {
+    background-color: var(--cor-card) !important;
+    color: var(--cor-texto-principal) !important;
+    border-color: var(--cor-borda) !important;
+}
+
+/* Melhora a aparência do texto "placeholder" no modo escuro */
+body.dark-mode ::placeholder {
+  color: var(--cor-texto-secundario);
+  opacity: 0.8;
+}
+
+/* Melhora a aparência do alerta de erros no modo escuro */
+body.dark-mode .alert-danger {
+    background-color: #5c2128;
+    color: #ffc4c9;
+    border-color: #8f3842;
+}
+
+/* Estilos para a página de Backtesting */
+.card-estatistica {
+    background-color: #2c3e50; /* Cor de fundo escura, ajuste se necessário */
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    color: #ecf0f1; /* Cor do texto clara */
+    margin-bottom: 15px;
+}
+
+.card-estatistica h2 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #27ae60; /* Verde para destaque */
+}
+
+.card-estatistica p {
+    font-size: 1rem;
+    color: #bdc3c7; /* Cinza claro para o parágrafo */
+    margin: 0;
+}
+
+.table-custom {
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.table-custom thead {
+    background-color: #34495e;
+}
+
+.table-custom th, .table-custom td {
+    border-color: #4a627a;
+    vertical-align: middle;
+}
+
+.status-acerto {
+    background-color: #27ae60;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.status-erro {
+    background-color: #c0392b;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+/* Estilos para a área de filtros */
+.filtros-container {
+    background-color: rgba(44, 62, 80, 0.7); /* Mesma cor dos cards, com transparência */
+    padding: 25px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    border: 1px solid #34495e;
+}
+
+.filtros-container .form-label {
+    color: #ecf0f1;
+    font-weight: 500;
+}
+
+.filtros-container .form-select {
+    background-color: #34495e;
+    color: #ecf0f1;
+    border-color: #4a627a;
+}
+
+.filtros-container .form-select:focus {
+    background-color: #4a627a;
+    color: #ecf0f1;
+    border-color: #27ae60;
+    box-shadow: 0 0 0 0.25rem rgba(39, 174, 96, 0.25);
+}
+
+.filtros-container .btn-primary {
+    background-color: #27ae60;
+    border-color: #27ae60;
+}
+
+/* Estilos para os Cards de Resultado do Backtest */
+.card-backtest {
+    background-color: #2c3e50;
+    border: 1px solid #34495e;
+    border-radius: 8px;
+    color: #ecf0f1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.card-backtest-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 15px;
+    background-color: rgba(0, 0, 0, 0.2);
+    font-size: 0.8rem;
+    color: #bdc3c7;
+    border-bottom: 1px solid #34495e;
+}
+
+.card-backtest-body {
+    padding: 15px;
+    flex-grow: 1;
+}
+
+.card-backtest-body .jogo-info {
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.card-backtest-body .mercado-info {
+    background-color: #34495e;
+    padding: 8px;
+    border-radius: 5px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.card-backtest-body .prob-info {
+    text-align: center;
+    font-size: 1rem;
+}
+
+.card-backtest-body .prob-info span {
+    font-weight: bold;
+    font-size: 1.3rem;
+    color: #27ae60;
+}
+
+.card-backtest-footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 15px;
+    border-radius: 0 0 8px 8px;
+    font-weight: bold;
+}
+
+.card-backtest-footer.acerto {
+    background-color: #27ae60;
+    color: white;
+}
+
+.card-backtest-footer.erro {
+    background-color: #c0392b;
+    color: white;
+}
+
+/* Estilos para a Tabela de Destaques */
+.destaques-table td {
+    vertical-align: middle;
+    padding: 12px 15px;
+}
+
+.destaques-table tbody tr:hover {
+    background-color: #34495e;
+}
+
+/* Estilos para os Cards de Próximos Jogos */
+.card-proximo-jogo {
+    background-color: #2c3e50;
+    border: 1px solid #34495e;
+    border-radius: 8px;
+    color: #ecf0f1;
+    text-align: center;
+}
+
+.card-proximo-jogo-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background-color: rgba(0, 0, 0, 0.2);
+    font-size: 0.8rem;
+    color: #bdc3c7;
+    border-bottom: 1px solid #34495e;
+}
+
+.card-proximo-jogo-body {
+    padding: 20px;
+}
+
+.card-proximo-jogo-body .jogo-info {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.card-proximo-jogo-body .sugestao-label {
+    font-size: 0.9rem;
+    color: #bdc3c7;
+    margin-bottom: 5px;
+}
+
+.card-proximo-jogo-body .sugestao-mercado {
+    background-color: rgba(39, 174, 96, 0.1);
+    border: 1px solid #27ae60;
+    color: #2ecc71;
+    padding: 10px;
+    border-radius: 5px;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.card-proximo-jogo-body .sugestao-prob {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2ecc71;
+}
+
+/* Estilos para os Novos Cards de Tendência */
+.card-tendencia {
+    background-color: #2c3e50;
+    border: 1px solid #34495e;
+    border-radius: 8px;
+    color: #ecf0f1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.card-tendencia-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid #34495e;
+}
+
+.card-tendencia-header .team-name {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.card-tendencia-nav {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.card-tendencia-nav .arrow {
+    cursor: pointer;
+    padding: 5px 8px;
+    border-radius: 50%;
+    user-select: none; /* Impede que o texto seja selecionado */
+}
+
+.card-tendencia-nav .arrow:hover {
+    background-color: #34495e;
+}
+
+.card-tendencia-nav .nav-counter {
+    margin: 0 10px;
+    font-weight: 500;
+}
+
+.card-tendencia-body {
+    padding: 20px;
+    text-align: center;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.card-tendencia-body .quesito-text {
+    background-color: #34495e;
+    padding: 12px;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+.card-tendencia-body .frequencia-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #27ae60;
+    margin: 0;
+}
+
+/* ========================================= */
+/* Personalizando a cor do botão principal   */
+/* ========================================= */
+
+.btn-primary {
+    background-color: #27ae60; /* Verde principal do seu tema */
+    border-color: #27ae60;
+    color: #ffffff; /* Garante que o texto seja branco/claro */
+}
+
+/* Efeito ao passar o mouse por cima do botão */
+.btn-primary:hover {
+    background-color: #229954; /* Um tom de verde um pouco mais escuro */
+    border-color: #229954;
+}
+
+/* =================================================== */
+/* Personalizando a cor do botão de rádio (Tipo de Análise) */
+/* =================================================== */
+
+/* Estilo do botão NÃO selecionado */
+.btn-outline-primary {
+    border-color: #27ae60;
+    color: #27ae60;
+}
+.btn-outline-primary:hover {
+    background-color: #27ae60;
+    border-color: #27ae60;
+    color: #ffffff;
+}
+
+/* Estilo do botão SELECIONADO (troca o azul pelo verde) */
+.btn-check:checked + .btn-outline-primary {
+    background-color: #27ae60;
+    border-color: #27ae60;
+    color: #ffffff;
+}
+
+/* Garante que o botão selecionado não volte a ser azul ao passar o mouse */
+.btn-check:checked + .btn-outline-primary:hover,
+.btn-check:checked + .btn-outline-primary:focus {
+    background-color: #229954; /* Verde mais escuro para o hover */
+    border-color: #229954;
+    color: #ffffff;
+}
+
+.alert-info-custom {
+    padding: 1rem 1.25rem;
+    margin-top: 2rem;
+    border-radius: 8px;
+    text-align: center;
+    background-color: rgba(44, 62, 80, 0.7); /* Fundo cinza escuro semi-transparente */
+    color: #bdc3c7; /* Cor do texto cinza claro */
+    border: 1px solid #34495e; /* Borda sutil */
+    font-weight: 500;
+}
+
+/* Estilos para os Cards de Líder de Mercado */
+.card-lider {
+    border-radius: 8px;
+    color: #ecf0f1;
+    font-size: 1rem; /* <-- Aumentamos o tamanho base da fonte */
+}
+
+.card-lider-header {
+    padding: 12px 15px; /* Aumentamos o padding */
+    font-weight: bold;
+    font-size: 1.1rem; /* <-- Aumentamos a fonte do cabeçalho */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+}
+
+.card-lider-body {
+    padding: 20px;
+    text-align: center;
+    font-size: 1.05rem; /* <-- Aumentamos a fonte do corpo do card */
+}
+
+.card-lider-body p {
+    margin-bottom: 8px; /* Aumentamos a margem entre as linhas */
+}
+
+/* O resto dos estilos de cor permanecem os mesmos */
+.card-lider-green {
+    background-color: #2c3e50;
+    border: 1px solid #18a151;
+}
+.card-lider-green .card-lider-header {
+    background-color: rgba(5, 255, 109, 0.2);
+}
+
+.card-lider-red {
+    background-color: #2c3e50;
+    border: 1px solid #a6291b;
+}
+.card-lider-red .card-lider-header {
+    background-color: rgba(255, 25, 0, 0.2);
+}
+
+/* Tabelas  */
+.tabela-classificacao {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+    color: #ccc; 
+}
+.tabela-classificacao th, .tabela-classificacao td {
+    border: 1px solid #444;
+    padding: 8px;
+    text-align: center;
+}
+.tabela-classificacao th {
+    background-color: #333;
+}
+.destaque-verde {
+    background-color: #0a461c;
+    color: #fff;
+    font-weight: bold;
+}
+
+/* Em seu arquivo style.css (ou similar) */
+
+.classificacao-container {
+    overflow-x: auto; /* Garante que a tabela não quebre o layout em telas menores */
+}
+
+.tabela-classificacao {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+    color: #e0e0e0; /* Cor de texto um pouco mais suave */
+    font-size: 0.9rem;
+}
+
+/* Estilo do Cabeçalho da Tabela */
+.tabela-classificacao thead th {
+    background-color: #3a3f44; /* Um cinza um pouco mais claro para o cabeçalho */
+    color: #ffffff;
+    padding: 12px 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #00d01f; /* Uma borda azul para dar destaque */
+}
+
+/* Estilo das Células e Linhas */
+.tabela-classificacao tbody td {
+    padding: 10px 15px;
+    border-bottom: 1px solid #2f2f2f; /* Bordas horizontais suaves */
+}
+
+/* Efeito Zebra - cores alternadas */
+.tabela-classificacao tbody tr:nth-of-type(even) {
+    background-color: #31363b;
+}
+
+/* Efeito Hover - ao passar o mouse */
+.tabela-classificacao tbody tr:hover {
+    background-color: #4a4f54;
+    cursor: default;
+}
+
+/* Alinhamento dos textos */
+.texto-esquerda { text-align: left; }
+.texto-centro { text-align: center; }
+
+/* Novo estilo para o destaque verde, mais integrado */
+.destaque-verde {
+    background-color: #1a5e3c !important; /* Usamos !important para sobrescrever o hover */
+    color: #ffffff;
+    font-weight: bold;
+}
+
+/* ==================================================================== */
+/* ESTILOS ATUALIZADOS PARA O PAINEL DE PROBABILIDADE (COLE ISTO) */
+/* ==================================================================== */
+
+.painel-container {
+    background-color: #2c3034;
+    padding: 25px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    margin-top: 40px;
+}
+
+.painel-container h2 {
+    color: #28a745; /* MUDANÇA: Cor do título para verde */
+    margin-top: 0;
+    border-bottom: 1px solid #444;
+    padding-bottom: 15px;
+    text-align: center; /* NOVO: Título centralizado */
+}
+
+.painel-container p {
+    color: #ccc;
+    font-size: 0.9rem;
+}
+
+.filtros-painel {
+    display: flex;
+    gap: 20px;
+    align-items: flex-end;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.filtro-item {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 150px;
+}
+
+.filtro-item label {
+    color: #ccc;
+    margin-bottom: 5px;
+    font-size: 0.8rem;
+}
+
+.form-control-dark {
+    background-color: #3a3f44;
+    color: #fff;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 8px;
+}
+
+.btn-analisar {
+    background-color: #28a745;
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.btn-analisar:disabled {
+    background-color: #555;
+    cursor: not-allowed;
+}
+
+.btn-analisar:not(:disabled):hover {
+    background-color: #218838;
+}
+
+.resultados-container {
+    margin-top: 30px;
+}
+
+.resultados-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.time-card {
+    background-color: #31363b;
+    padding: 20px;
+    border-radius: 6px;
+    border-left: 4px solid #28a745; /* MUDANÇA: Borda para verde */
+}
+
+.time-card h3 {
+    margin-top: 0;
+    font-size: 1.1rem;
+    color: #fff;
+}
+.time-card h3 strong {
+    color: #28a745; /* MUDANÇA: Nome do time para verde */
+}
+
+.resultado-item {
+    border-top: 1px solid #444;
+    padding: 15px 0;
+}
+.resultado-item:first-of-type {
+    border-top: none;
+    padding-top: 5px;
+}
+
+.resultado-item p {
+    margin: 0 0 5px 0;
+    color: #e0e0e0;
+    font-size: 1.05rem;   /* NOVO: Aumenta o tamanho da fonte */
+    font-weight: 500;     /* NOVO: Deixa a fonte semi-negrito */
+}
+
+.resultado-item .probabilidade {
+    float: right;
+    font-size: 1.4rem;    /* NOVO: Aumenta o tamanho da porcentagem */
+    font-weight: bold;
+}
+
+.resultado-item small {
+    color: #aaa;         /* NOVO: Deixa o texto "x de y jogos" mais claro */
+    font-size: 0.9rem;    /* NOVO: Aumenta o tamanho da fonte */
+}
+
+.loading-text, .error-text {
+    text-align: center;
+    padding: 40px;
+    font-size: 1.1rem;
+    color: #ccc;
+}
+
+@media (max-width: 768px) {
+    .resultados-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+
+.calendar-grid tbody td {
+    height: 90px; /* Força todas as células a terem uma altura fixa */
+    vertical-align: top; /* Garante que o número do dia fique alinhado no topo */
+    padding-top: 5px !important; /* Ajusta o espaçamento superior do conteúdo */
+}
+
+/* ==================================================================== */
+/* AJUSTES DE LAYOUT CORRIGIDOS PARA A PÁGINA DE RANKINGS */
+/* ==================================================================== */
+
+/* 1. Centraliza o container do título "Dashboard de Gols" */
+.page-title-container {
+    text-align: center;
+}
+
+/* 2. Aumenta o tamanho e a legibilidade nos 4 cards de ranking */
+.comparison-card .list-group-item {
+    font-size: 1.1rem; 
+    font-weight: 500;
+}
+
+.comparison-card .list-group-item .badge {
+    /* CORREÇÃO: Usamos !important para forçar a cor sobre o 'text-dark' do Bootstrap */
+    color: #e9ecef !important; 
+    font-size: 0.95rem;
+    padding: .5em .8em;
+}
+
+/* 3. Muda a cor do cabeçalho dos cards "Piores Defesas" (sem alteração) */
+.team-header.text-conceded {
+    background-color: #b02a37;
+    color: #ffffff;
+}
+
+/* 4. Melhora a legibilidade das métricas de 'gols sofridos' no card BTTS (sem alteração) */
+#btts-resultado-container .list-group-item .text-muted {
+    color: #e0e0e0 !important;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+/* ==================================================================== */
+/* ESTILOS FINAIS E CORRIGIDOS PARA A PÁGINA DE RANKINGS (v2) */
+/* ==================================================================== */
+
+/* 1. Centraliza o container do título "Dashboard de Gols" */
+.page-title-container {
+    text-align: center;
+}
+
+/* 2. Aumenta o tamanho e a legibilidade nos cards de ranking */
+.comparison-card .list-group-item {
+    font-size: 1.1rem; 
+    font-weight: 500;
+}
+
+/* CORREÇÃO: Força a cor do texto e REMOVE A SOMBRA no 'badge' */
+.comparison-card .list-group-item .badge {
+    color: #e9ecef !important; 
+    background-color: #343a40 !important;
+    font-size: 0.95rem;
+    padding: .5em .8em;
+    text-shadow: none !important; /* <-- A MUDANÇA PRINCIPAL ESTÁ AQUI */
+}
+/* Força a cor do texto do percentual dentro do badge */
+.comparison-card .list-group-item .badge strong {
+    color: inherit !important; 
+}
+.comparison-card .list-group-item .badge .text-success {
+    color: #28a745 !important;
+}
+.comparison-card .list-group-item .badge .text-danger {
+    color: #dc3545 !important;
+}
+
+/* 3. Estilo para o cabeçalho dos cards "Piores Defesas" */
+.team-header.text-conceded {
+    background-color: #b02a37;
+    color: #ffffff;
+}
+
+/* 4. Estilo para o cabeçalho "Melhores Defesas" */
+.team-header.team-header-best {
+    background-color: #198754;
+    color: #ffffff;
+}
+
+/* 5. Estilos para os resultados das calculadoras (BTTS e Over 1.5) */
+#btts-resultado-container .list-group-item,
+#over15-resultado-container .list-group-item {
+    background-color: transparent;
+    border-color: #444;
+    color: #e9ecef;
+}
+
+#btts-resultado-container .list-group-item strong,
+#over15-resultado-container .list-group-item strong {
+    color: #ffffff;
+}
+
+
+
+/* AJUSTE FINAL: Cor da data nos cards de Últimos Jogos( Home) */
+
+
+.comparison-card .list-group-item small.game-date {
+    color: #ffffff !important; /* Cor cinza claro do Bootstrap, forçada com !important */
+    font-size: 0.9em; /* Um pouco menor que o texto principal */
+}
+
+/* ======================================================= */
+/* ======================================================= */
+/* ESTILOS FINAIS PARA LAYOUT (MODO DARK FIXO E ABRANGENTE) */
+/* ======================================================= */
+
+/* --- CORES BASE (DARK MODE FIXO) --- */
+:root {
+    --cor-fundo-principal: #212529;
+    --cor-fundo-secundario: #343a40;
+    --cor-fundo-terciario: #495057;
+    --cor-borda: #6c757d;
+    --cor-texto-principal: #e9ecef;
+    --cor-texto-secundario: #adb5bd;
+    --cor-verde-destaque: #198754;
+    --cor-vermelho-destaque: #dc3545;
+    --cor-azul-link: #6ea8fe;
+    --cor-azul-link-hover: #8bb9fe;
+}
+
+body {
+    overflow-x: hidden;
+    background-color: var(--cor-fundo-principal);
+    color: var(--cor-texto-principal); /* Cor de texto padrão para claro */
+    font-family: sans-serif; /* Adicione sua fonte preferida se tiver */
+}
+
+/* --- LAYOUT SIDEBAR E CONTEÚDO --- */
+#wrapper {
+    display: flex;
+    min-height: 100vh;
+    transition: margin-left .3s ease-in-out;
+    margin-left: 0;
+}
+
+#sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1030;
+    overflow-y: auto;
+    transition: margin-left .3s ease-in-out;
+    margin-left: 0;
+    background-color: #1a1d20 !important; /* Sidebar sempre bem escura */
+    border-right: 1px solid var(--cor-borda);
+    color: rgba(255, 255, 255, 0.7);
+    padding-top: 1rem !important;
+}
+
+#page-content-wrapper {
+    flex-grow: 1;
+    margin-left: 250px;
+    transition: margin-left .3s ease-in-out;
+    width: calc(100% - 250px);
+    padding-top: 56px; /* Altura da navbar superior */
+    background-color: inherit;
+}
+
+/* Navbar Superior Fixa (Sempre Escura) */
+.top-navbar {
+    position: fixed;
+    top: 0;
+    left: 250px;
+    right: 0;
+    z-index: 1020;
+    transition: left .3s ease-in-out;
+    background-color: var(--cor-fundo-secundario) !important;
+    border-bottom: 1px solid var(--cor-fundo-terciario) !important;
+}
+.top-navbar .btn-outline-secondary {
+     color: var(--cor-texto-secundario);
+     border-color: var(--cor-borda);
+}
+.top-navbar .btn-outline-secondary:hover {
+     color: var(--cor-texto-principal);
+     background-color: var(--cor-fundo-terciario);
+}
+
+/* Links da Sidebar */
+#sidebar .nav-link {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.7);
+    transition: background-color 0.2s, color 0.2s;
+    border-left: 3px solid transparent;
+}
+#sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--cor-texto-principal);
+    border-left-color: rgba(255, 255, 255, 0.3);
+}
+#sidebar .nav-link.active {
+    background-color: var(--cor-verde-destaque);
+    color: #fff;
+    font-weight: bold;
+    border-left-color: #fff;
+}
+#sidebar .nav-link i.fa-fw {
+    width: 1.5em;
+    text-align: center;
+}
+
+/* --- RESPONSIVIDADE --- */
+@media (max-width: 991.98px) {
+    #sidebar { margin-left: -250px; }
+    #page-content-wrapper { margin-left: 0; width: 100%; }
+    .top-navbar { left: 0; }
+    #wrapper.toggled #sidebar { margin-left: 0; }
+}
+@media (min-width: 992px) {
+    #menu-toggle { display: none; }
+    #wrapper.toggled #sidebar { margin-left: -250px; }
+    #wrapper.toggled #page-content-wrapper { margin-left: 0; width: 100%; }
+    #wrapper.toggled .top-navbar { left: 0; }
+}
+
+/* Container do Conteúdo Principal */
+#page-content-wrapper > main.container-fluid {
+    padding: 1.5rem;
+}
+
+/* --- ESTILOS GERAIS PARA COMPONENTES (MODO DARK FIXO) --- */
+
+/* Títulos e Parágrafos */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    color: var(--cor-texto-principal); /* Garante títulos claros */
+}
+p {
+    color: var(--cor-texto-principal); /* Garante parágrafos claros */
+}
+.text-muted {
+    color: var(--cor-texto-secundario) !important; /* Garante texto 'muted' legível */
+}
+
+/* Links */
+a {
+    color: var(--cor-azul-link);
+}
+a:hover {
+    color: var(--cor-azul-link-hover);
+}
+
+/* Cards */
+.card {
+     background-color: var(--cor-fundo-secundario);
+     border-color: var(--cor-fundo-terciario);
+     color: var(--cor-texto-principal);
+}
+.card-header {
+    background-color: var(--cor-fundo-terciario);
+    border-bottom-color: var(--cor-borda);
+    color: #fff;
+}
+.card-body {
+    color: var(--cor-texto-principal); /* Garante texto claro no corpo do card */
+}
+
+/* Itens de Lista */
+.list-group-item {
+     background-color: transparent !important;
+     border-color: var(--cor-fundo-terciario);
+     color: var(--cor-texto-principal);
+}
+.list-group-item-action:hover, .list-group-item-action:focus {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #fff;
+}
+
+/* Badges (usados nos rankings) */
+.badge.bg-light {
+    color: #212529 !important;
+    background-color: #dee2e6 !important;
+    text-shadow: none !important;
+}
+.badge.bg-light strong { color: inherit !important; }
+.badge.bg-light .text-success { color: #198754 !important; }
+.badge.bg-light .text-danger { color: #dc3545 !important; }
+/* Badge padrão escuro (se usar em algum lugar) */
+.badge.bg-dark {
+    color: #e9ecef !important;
+    background-color: #495057 !important;
+    text-shadow: none !important;
+}
+
+/* Formulários */
+.form-label {
+    color: var(--cor-texto-secundario); /* Cor clara para labels */
+}
+.form-control, .form-select {
+    background-color: var(--cor-fundo-terciario);
+    color: var(--cor-texto-principal);
+    border-color: var(--cor-borda);
+}
+.form-control:focus, .form-select:focus {
+    background-color: var(--cor-fundo-terciario);
+    color: var(--cor-texto-principal);
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+.form-control::placeholder { color: var(--cor-texto-secundario); }
+.form-select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23adb5bd' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+/* Garante texto claro em selects desabilitados */
+.form-select:disabled {
+     background-color: #495057;
+     color: #6c757d;
+}
+
+
+/* Tabelas */
+.table {
+    color: var(--cor-texto-principal);
+    border-color: var(--cor-fundo-terciario);
+}
+.table > :not(caption) > * > * {
+    background-color: transparent;
+    color: inherit; /* Garante que o texto da célula herde a cor clara */
+}
+.table thead th { /* Cabeçalho da tabela */
+    color: var(--cor-texto-principal);
+    background-color: var(--cor-fundo-terciario);
+    border-color: var(--cor-borda);
+}
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+.table-hover > tbody > tr:hover > * {
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Ajustes específicos de páginas anteriores */
+.team-header { background-color: var(--cor-verde-destaque); color: #fff; }
+.team-header.text-conceded { background-color: var(--cor-vermelho-destaque); color: #ffffff;}
+.team-header.team-header-best { background-color: var(--cor-verde-destaque); color: #ffffff;}
+
+#btts-resultado-container .list-group-item strong,
+#over15-resultado-container .list-group-item strong {
+    color: #ffffff;
+}
+.comparison-card .list-group-item small.game-date {
+    color: var(--cor-texto-secundario) !important;
+    font-size: 0.9em;
+}
+
+/* Corrigir título H1 especificamente (se necessário, sobrescrever Bootstrap) */
+h1, .h1 {
+    color: #fff !important; /* Força branco para títulos principais */
+}
+
+
+/* ======================================================= */
+/* DARK MODE FIXES ESPECÍFICOS PARA O CALENDÁRIO */
+/* ======================================================= */
+
+/* Fundo geral da tabela e bordas */
+.calendar-grid {
+    background-color: var(--cor-fundo-secundario) !important; /* Fundo escuro para a tabela */
+    border-color: var(--cor-fundo-terciario) !important;
+}
+
+/* Cabeçalho (Dom, Seg, Ter...) */
+.calendar-grid thead th {
+    background-color: var(--cor-fundo-terciario) !important;
+    color: var(--cor-texto-secundario) !important; /* Cor mais suave para cabeçalho */
+    border-color: var(--cor-borda) !important;
+}
+
+/* Células padrão dos dias */
+.calendar-grid tbody td {
+    background-color: var(--cor-fundo-secundario) !important;
+    border: 1px solid var(--cor-fundo-terciario) !important; /* Adiciona bordas entre os dias */
+    color: var(--cor-texto-principal) !important; /* Garante texto claro */
+    min-height: 100px; /* Garante altura mínima (ajuste se necessário) */
+    height: 100px; /* Tenta forçar altura igual */
+    vertical-align: top;
+    padding: 5px; /* Adiciona um pequeno padding */
+}
+
+/* Células de dias de outros meses */
+.calendar-grid tbody td.other-month {
+    background-color: var(--cor-fundo-principal) !important; /* Fundo principal (mais escuro) */
+    color: var(--cor-borda) !important; /* Texto bem apagado */
+}
+
+/* Número do dia */
+.calendar-grid .day-number {
+    color: var(--cor-texto-secundario) !important; /* Cor suave para o número */
+    font-size: 0.8em;
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* Divs de resultado dentro das células */
+.calendar-grid .day-result {
+    background-color: transparent !important;
+    padding: 3px;
+    margin-top: 5px;
+    border-radius: 4px;
+    text-align: center;
+}
+
+/* Ajustes específicos para resultado positivo/negativo */
+.calendar-grid .day-result.positive {
+    background-color: rgba(25, 135, 84, 0.2) !important;
+    border: 1px solid rgba(25, 135, 84, 0.5);
+}
+.calendar-grid .day-result.positive .percent,
+.calendar-grid .day-result.positive .label {
+    color: #55d6a0 !important; /* Texto verde claro */
+}
+
+.calendar-grid .day-result.negative {
+    background-color: rgba(220, 53, 69, 0.2) !important;
+    border: 1px solid rgba(220, 53, 69, 0.5);
+}
+.calendar-grid .day-result.negative .percent,
+.calendar-grid .day-result.negative .label {
+    color: #ff8c96 !important; /* Texto vermelho claro */
+}
+
+/* Garante que o texto dentro dos resultados seja legível */
+.calendar-grid .day-result .percent {
+    font-weight: bold;
+    display: block;
+    font-size: 0.9em;
+}
+.calendar-grid .day-result .label {
+    font-size: 0.7em;
+    display: block;
+}
+
+
+/* ======================================================= */
+/* ESTILOS FINAIS DEFINITIVOS (MODO DARK FIXO via Variáveis Bootstrap) */
+/* ======================================================= */
+
+/* --- 1. Sobrescreve as variáveis GLOBAIS do Bootstrap para forçar o Dark Mode --- */
+:root, [data-bs-theme=dark] /* Aplicamos as cores escuras diretamente */ {
+    --bs-body-color: #dee2e6; /* Texto principal claro */
+    --bs-body-color-rgb: 222, 226, 230;
+    --bs-body-bg: #212529; /* Fundo principal escuro */
+    --bs-body-bg-rgb: 33, 37, 41;
+
+    --bs-emphasis-color: #fff; /* Texto com ênfase (negrito) */
+    --bs-emphasis-color-rgb: 255, 255, 255;
+
+    --bs-secondary-color: rgba(222, 226, 230, 0.75); /* Texto secundário (muted) */
+    --bs-secondary-color-rgb: 222, 226, 230;
+    --bs-secondary-bg: #343a40; /* Fundo secundário (cards) */
+    --bs-secondary-bg-rgb: 52, 58, 64;
+
+    --bs-tertiary-color: rgba(222, 226, 230, 0.5); /* Texto terciário */
+    --bs-tertiary-color-rgb: 222, 226, 230;
+    --bs-tertiary-bg: #495057; /* Fundo terciário (cabeçalhos de card, inputs) */
+    --bs-tertiary-bg-rgb: 73, 80, 87;
+
+    --bs-heading-color: inherit; /* Títulos herdam a cor do body */
+
+    --bs-link-color: #6ea8fe; /* Links azuis claros */
+    --bs-link-color-rgb: 110, 168, 254;
+    --bs-link-hover-color: #8bb9fe;
+    --bs-link-hover-color-rgb: 139, 185, 254;
+
+    --bs-code-color: #e685b5; /* Cor para código (se usar) */
+
+    --bs-border-color: #495057; /* Cor de borda principal */
+    --bs-border-color-translucent: rgba(255, 255, 255, 0.15); /* Borda translúcida */
+
+    /* Cores específicas (mantemos as padrão, mas podem ser ajustadas se quiser) */
+    --bs-success: #198754;
+    --bs-danger: #dc3545;
+    --bs-warning: #ffc107;
+    --bs-info: #0dcaf0;
+    --bs-light: #f8f9fa; /* Usado em badges, precisa de texto escuro */
+    --bs-dark: #212529; /* Usado em badges escuros */
+
+    /* Variáveis para Formulários */
+    --bs-form-control-bg: var(--bs-tertiary-bg);
+    --bs-form-control-disabled-bg: #5a6268; /* Fundo para input desabilitado */
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23adb5bd' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+
+    /* Variáveis para Tabelas */
+     --bs-table-color: var(--bs-body-color);
+     --bs-table-bg: transparent; /* Fundo transparente por padrão */
+     --bs-table-border-color: var(--bs-border-color);
+     --bs-table-striped-color: var(--bs-body-color);
+     --bs-table-striped-bg: rgba(255, 255, 255, 0.03); /* Fundo sutil para zebra */
+     --bs-table-hover-color: var(--bs-body-color);
+     --bs-table-hover-bg: rgba(255, 255, 255, 0.07); /* Fundo sutil para hover */
+     --bs-table-heading-color: var(--bs-emphasis-color); /* Cabeçalho mais destacado */
+
+     /* Adicione outras variáveis que precisar sobrescrever aqui */
+}
+
+/* --- 2. Garante que o Body use as variáveis corretas --- */
+body {
+    overflow-x: hidden;
+    background-color: var(--bs-body-bg); /* Usa a variável Bootstrap sobrescrita */
+    color: var(--bs-body-color);      /* Usa a variável Bootstrap sobrescrita */
+    font-family: var(--bs-body-font-family);
+}
+
+/* --- 3. Estilos Específicos do Layout (Sidebar, Top Navbar) --- */
+/* (Esta parte é a mesma do CSS anterior, ajustada para usar variáveis Bootstrap onde possível) */
+#wrapper { display: flex; min-height: 100vh; transition: margin-left .3s ease-in-out; margin-left: 0; }
+#sidebar { width: 250px; height: 100vh; position: fixed; top: 0; left: 0; z-index: 1030; overflow-y: auto; transition: margin-left .3s ease-in-out; margin-left: 0; background-color: #1a1d20 !important; border-right: 1px solid var(--bs-border-color); color: rgba(255, 255, 255, 0.7); padding-top: 1rem !important; }
+#page-content-wrapper { flex-grow: 1; margin-left: 250px; transition: margin-left .3s ease-in-out; width: calc(100% - 250px); padding-top: 56px; }
+.top-navbar { position: fixed; top: 0; left: 250px; right: 0; z-index: 1020; transition: left .3s ease-in-out; background-color: var(--bs-secondary-bg) !important; /* Usa fundo secundário */ border-bottom: 1px solid var(--bs-border-color) !important; }
+.top-navbar .btn-outline-secondary { color: var(--bs-secondary-color); border-color: var(--bs-border-color); }
+.top-navbar .btn-outline-secondary:hover { color: var(--bs-emphasis-color); background-color: var(--bs-tertiary-bg); }
+#sidebar .nav-link { padding: 0.75rem 1rem; font-size: 1rem; color: rgba(255, 255, 255, 0.7); transition: background-color 0.2s, color 0.2s; border-left: 3px solid transparent; }
+#sidebar .nav-link:hover { background-color: rgba(255, 255, 255, 0.05); color: #fff; border-left-color: rgba(255, 255, 255, 0.3); }
+#sidebar .nav-link.active { background-color: var(--bs-success); color: #fff; font-weight: bold; border-left-color: #fff; }
+#sidebar .nav-link i.fa-fw { width: 1.5em; text-align: center; }
+@media (max-width: 991.98px) { #sidebar { margin-left: -250px; } #page-content-wrapper { margin-left: 0; width: 100%; } .top-navbar { left: 0; } #wrapper.toggled #sidebar { margin-left: 0; } }
+@media (min-width: 992px) { #menu-toggle { display: none; } #wrapper.toggled #sidebar { margin-left: -250px; } #wrapper.toggled #page-content-wrapper { margin-left: 0; width: 100%; } #wrapper.toggled .top-navbar { left: 0; } }
+#page-content-wrapper > main.container-fluid { padding: 1.5rem; }
+
+/* --- 4. Ajustes Finos (Garantir que tudo use as variáveis sobrescritas) --- */
+
+/* Títulos principais brancos */
+h1.section-title, h1.dashboard-principal-title {
+     color: var(--bs-emphasis-color) !important;
+}
+
+/* Cards (Bootstrap deve herdar as cores, mas reforçamos) */
+.card {
+     background-color: var(--bs-secondary-bg) !important;
+     border-color: var(--bs-border-color) !important;
+     color: var(--bs-body-color) !important;
+}
+.card-header {
+    background-color: var(--bs-tertiary-bg) !important;
+    border-bottom-color: var(--bs-border-color) !important;
+    color: var(--bs-emphasis-color) !important;
+}
+.list-group-item {
+     background-color: transparent !important;
+     border-color: var(--bs-border-color) !important;
+     color: var(--bs-body-color) !important;
+}
+.list-group-item-action:hover, .list-group-item-action:focus {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: var(--bs-emphasis-color) !important;
+}
+
+/* Badges claros (Precisa texto escuro) */
+.badge.bg-light {
+    color: var(--bs-dark-text) !important; /* Texto escuro */
+    background-color: #dee2e6 !important; /* Cinza claro */
+    text-shadow: none !important;
+}
+.badge.bg-light strong { color: inherit !important; }
+.badge.bg-light .text-success { color: var(--bs-success) !important; }
+.badge.bg-light .text-danger { color: var(--bs-danger) !important; }
+
+/* Cabeçalhos específicos de cards */
+.team-header { background-color: var(--bs-success); color: #fff; }
+.team-header.text-conceded { background-color: var(--bs-danger); color: #ffffff;}
+.team-header.team-header-best { background-color: var(--bs-success); color: #ffffff;}
+
+/* Cor da data */
+.comparison-card .list-group-item small.game-date {
+    color: var(--bs-secondary-color) !important;
+    font-size: 0.9em;
+}
+
+/* Ajustes calendário (usando variáveis) */
+.calendar-grid { background-color: var(--bs-secondary-bg) !important; border-color: var(--bs-tertiary-bg) !important; }
+.calendar-grid thead th { background-color: var(--bs-tertiary-bg) !important; color: var(--bs-secondary-color) !important; border-color: var(--bs-border-color) !important; }
+.calendar-grid tbody td { background-color: var(--bs-secondary-bg) !important; border: 1px solid var(--bs-tertiary-bg) !important; color: var(--bs-body-color) !important; min-height: 100px; height: 100px; vertical-align: top; padding: 5px; }
+.calendar-grid tbody td.other-month { background-color: var(--bs-body-bg) !important; color: var(--bs-border-color) !important; }
+.calendar-grid .day-number { color: var(--bs-secondary-color) !important; font-size: 0.8em; display: block; margin-bottom: 5px; }
+.calendar-grid .day-result { background-color: transparent !important; padding: 3px; margin-top: 5px; border-radius: 4px; text-align: center; }
+.calendar-grid .day-result.positive { background-color: rgba(25, 135, 84, 0.2) !important; border: 1px solid rgba(25, 135, 84, 0.5); }
+.calendar-grid .day-result.positive .percent, .calendar-grid .day-result.positive .label { color: #84e1b4 !important; }
+.calendar-grid .day-result.negative { background-color: rgba(205, 5, 25, 0.415) !important; border: 1px solid rgb(250, 4, 29); }
+.calendar-grid .day-result.negative .percent, .calendar-grid .day-result.negative .label { color: #ff9ca6 !important; }
+.calendar-grid .day-result .percent { font-weight: bold; display: block; font-size: 1.0em; }
+.calendar-grid .day-result .label { font-size: 0.8em; display: block; }
+
+/* ======================================================= */
+/* FORÇAR MODO DARK EM TODOS OS COMPONENTES (SOBRESCRITA FINAL) */
+/* ======================================================= */
+
+/* --- 1. Força o fundo principal e o texto padrão --- */
+/* [data-bs-theme="dark"] é o seletor que vem da sua tag <html> */
+[data-bs-theme="dark"] body {
+    background-color: #212529 !important;
+    color: #e9ecef !important;
+}
+
+/* --- 2. Força TODOS os cards e seus componentes --- */
+[data-bs-theme="dark"] .card,
+[data-bs-theme="dark"] .card-body,
+[data-bs-theme="dark"] .list-group-item,
+[data-bs-theme="dark"] .comparison-card,
+[data-bs-theme="dark"] .probability-card {
+    background-color: #343a40 !important;
+    color: #e9ecef !important;
+    border-color: #495057 !important;
+}
+
+/* --- 3. Força TODOS os cabeçalhos de card --- */
+[data-bs-theme="dark"] .card-header {
+    background-color: #495057 !important;
+    color: #fff !important;
+    border-bottom-color: #6c757d !important;
+}
+
+/* --- 4. Força TODAS as tabelas (como em 'Análise de Times' e 'Dashboard de Banca') --- */
+[data-bs-theme="dark"] .table {
+    color: #e9ecef !important;
+    border-color: #495057 !important;
+}
+[data-bs-theme="dark"] .table > :not(caption) > * > * {
+    background-color: transparent !important;
+    color: inherit !important;
+    border-color: inherit !important;
+}
+[data-bs-theme="dark"] .table thead th {
+    color: #fff !important;
+    background-color: #495057 !important;
+    border-color: #6c757d !important;
+}
+[data-bs-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+}
+[data-bs-theme="dark"] .table-hover > tbody > tr:hover > * {
+    background-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* --- 5. Força TODOS os formulários (inputs e selects) --- */
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: #495057 !important;
+    color: #fff !important;
+    border-color: #6c757d !important;
+}
+
+/* --- 6. Força TODOS os textos (h1-h6, p, etc.) a serem claros --- */
+[data-bs-theme="dark"] h1, [data-bs-theme="dark"] h2, [data-bs-theme="dark"] h3, 
+[data-bs-theme="dark"] h4, [data-bs-theme="dark"] h5, [data-bs-theme="dark"] h6, 
+[data-bs-theme="dark"] p, [data-bs-theme="dark"] span, [data-bs-theme="dark"] div,
+[data-bs-theme="dark"] .card-title, [data-bs-theme="dark"] .card-text {
+    color: #e9ecef !important;
+}
+/* Força títulos principais a serem brancos */
+[data-bs-theme="dark"] h1.section-title, 
+[data-bs-theme="dark"] h1.dashboard-principal-title {
+     color: #fff !important;
+}
+/* Força texto muted a ser claro */
+[data-bs-theme="dark"] .text-muted {
+    color: #adb5bd !important;
+}
+
+/* --- 7. Mantém suas customizações de cor (Verde/Vermelho) --- */
+/* (Isso garante que elas vençam o !important de cor de texto acima) */
+[data-bs-theme="dark"] .text-success { color: #20c997 !important; }
+[data-bs-theme="dark"] .text-danger { color: #ff6b81 !important; }
+[data-bs-theme="dark"] .team-header { background-color: #198754 !important; color: #fff !important; }
+[data-bs-theme="dark"] .team-header.text-conceded { background-color: #b02a37 !important; color: #ffffff !important;}
+[data-bs-theme="dark"] .team-header.team-header-best { background-color: #198754 !important; color: #ffffff !important;}
+[data-bs-theme="dark"] .calendar-grid .day-result.positive .percent, 
+[data-bs-theme="dark"] .calendar-grid .day-result.positive .label { color: #55d6a0 !important; }
+[data-bs-theme="dark"] .calendar-grid .day-result.negative .percent, 
+[data-bs-theme="dark"] .calendar-grid .day-result.negative .label { color: #ff8c96 !important; }
+
+/* --- 8. Garante que os Badges claros tenham texto escuro --- */
+[data-bs-theme="dark"] .badge.bg-light {
+    color: #212529 !important;
+    background-color: #dee2e6 !important;
+    text-shadow: none !important;
+}
+[data-bs-theme="dark"] .badge.bg-light strong { color: inherit !important; }
+[data-bs-theme="dark"] .badge.bg-light .text-success { color: #198754 !important; }
+[data-bs-theme="dark"] .badge.bg-light .text-danger { color: #dc3545 !important; }
+
+/* --- 9. Garante que os links da sidebar fiquem corretos --- */
+[data-bs-theme="dark"] #sidebar .nav-link { color: rgba(255, 255, 255, 0.7); }
+[data-bs-theme="dark"] #sidebar .nav-link:hover { color: #fff; }
+[data-bs-theme="dark"] #sidebar .nav-link.active { background-color: #198754; color: #fff; }
+
+
+
+
+
+
+
+/* ======================================================= */
+/* ESTILOS DE LAYOUT DA SIDEBAR (ADICIONAR AO FINAL DO CSS) */
+/* ======================================================= */
+
+#wrapper {
+    display: flex;
+    min-height: 100vh;
+    transition: margin-left .3s ease-in-out;
+    margin-left: 0;
+}
+
+#sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1030;
+    overflow-y: auto;
+    transition: margin-left .3s ease-in-out;
+    margin-left: 0;
+    background-color: #1a1d20 !important; /* Fundo fixo super-escuro */
+    border-right: 1px solid #495057;
+    color: rgba(255, 255, 255, 0.7);
+    padding-top: 1rem !important;
+}
+
+#page-content-wrapper {
+    flex-grow: 1;
+    margin-left: 250px;
+    transition: margin-left .3s ease-in-out;
+    width: calc(100% - 250px);
+    padding-top: 56px; /* Altura da navbar superior */
+    background-color: var(--cor-fundo); /* USA SUA VARIÁVEL DE FUNDO */
+}
+
+/* Navbar Superior Fixa (Sempre Escura) */
+.top-navbar {
+    position: fixed;
+    top: 0;
+    left: 250px;
+    right: 0;
+    z-index: 1020;
+    transition: left .3s ease-in-out;
+    background-color: var(--cor-card) !important; /* Usa sua variável de card */
+    border-bottom: 1px solid var(--cor-borda) !important;
+}
+.top-navbar .btn-outline-secondary {
+     color: var(--cor-texto-secundario);
+     border-color: var(--cor-borda);
+}
+.top-navbar .btn-outline-secondary:hover {
+     color: var(--cor-texto-principal);
+     background-color: var(--cor-fundo-terciario);
+}
+
+/* Links da Sidebar */
+#sidebar .nav-link {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.7);
+    transition: background-color 0.2s, color 0.2s;
+    border-left: 3px solid transparent;
+}
+#sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border-left-color: rgba(255, 255, 255, 0.3);
+}
+#sidebar .nav-link.active {
+    background-color: var(--cor-primaria); /* Usa sua variável verde */
+    color: #fff;
+    font-weight: bold;
+    border-left-color: #fff;
+}
+#sidebar .nav-link i.fa-fw {
+    width: 1.5em;
+    text-align: center;
+}
+
+/* --- RESPONSIVIDADE --- */
+@media (max-width: 991.98px) {
+    #sidebar { margin-left: -250px; }
+    #page-content-wrapper { margin-left: 0; width: 100%; }
+    .top-navbar { left: 0; }
+    #wrapper.toggled #sidebar { margin-left: 0; }
+}
+@media (min-width: 992px) {
+    #menu-toggle { display: none; }
+    #wrapper.toggled #sidebar { margin-left: -250px; }
+    #wrapper.toggled #page-content-wrapper { margin-left: 0; width: 100%; }
+    #wrapper.toggled .top-navbar { left: 0; }
+}
+
+/* Container do Conteúdo Principal */
+#page-content-wrapper > main.container-fluid {
+    padding: 1.5rem;
+}
+
+/* Garante que os títulos H1 fiquem claros */
+h1, .h1 {
+    color: var(--cor-texto-principal);
+}
+
+/* ======================================================= */
+/* AJUSTE PARA BOTÕES LADO A LADO NA TABELA DE APOSTAS */
+/* ======================================================= */
+
+.col-acoes {
+    /* Esta é a regra principal: ela proíbe o navegador 
+       de quebrar a linha entre os elementos. */
+    white-space: nowrap;
+
+    /* Garante que a coluna tenha uma largura mínima 
+       para acomodar os dois botões confortavelmente. */
+    min-width: 130px; 
+
+    /* Opcional: Centraliza os botões na célula */
+    text-align: center;
+}
+
+/* ======================================================= */
+/* ATUALIZAÇÃO FINAL: Layout e Estilos da Sidebar */
+/* ======================================================= */
+
+/* --- 1. Remove o padding da barra superior (que não existe mais) --- */
+#page-content-wrapper {
+    padding-top: 0 !important; /* Remove o espaço da antiga navbar */
+}
+
+/* --- 2. Estilo do Botão Hamburger (em telas pequenas) --- */
+#menu-toggle {
+    position: fixed; /* Fixo na tela */
+    top: 10px;
+    left: 10px;
+    z-index: 1021; /* Fica acima do conteúdo */
+    background-color: var(--bs-secondary-bg); /* Fundo escuro */
+    border-color: var(--bs-border-color);
+    color: var(--bs-secondary-color);
+}
+#menu-toggle:hover {
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+}
+
+/* --- 3. Estilos dos Links da Sidebar (Efeito Hover) --- */
+#sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.7);
+    transition: background-color 0.2s, color 0.2s, border-left-color 0.2s; /* Adiciona transição suave */
+    border-left: 4px solid transparent; /* Borda esquerda transparente por padrão */
+    padding: 0.85rem 1rem; /* Ajuste fino de padding */
+    font-size: 1rem;
+}
+
+#sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.05); /* Fundo sutil ao passar o mouse */
+    color: #fff;
+    border-left-color: rgba(255, 255, 255, 0.3); /* Borda sutil ao passar o mouse */
+}
+
+/* --- 4. O NOVO ESTILO DO LINK ATIVO (Como você pediu) --- */
+#sidebar .nav-link.active {
+    background-color: rgba(25, 135, 84, 0.15); /* Fundo verde-suave (como o do calendário) */
+    color: #55d6a0; /* Texto em verde-claro (como o do calendário) */
+    font-weight: bold;
+    border-left: 4px solid var(--bs-success); /* Borda lateral verde (a cor principal) */
+}
+
+/* --- 5. Ajuste no CSS da Top Navbar (para o novo botão) --- */
+/* Remove a regra antiga que estava no CSS do layout anterior */
+.top-navbar {
+    display: none; /* Garante que a barra antiga não apareça */
+}
+
+
+/* ======================================================= */
+/* AJUSTES FINAIS DE LAYOUT (PÁGINA DE ANÁLISE DE TIMES) */
+/* ======================================================= */
+
+/* --- 1. Diminui a altura de TODOS os cabeçalhos de card --- */
+.team-header {
+    padding-top: 0.75rem !important;    /* Reduz o padding superior */
+    padding-bottom: 0.75rem !important; /* Reduz o padding inferior */
+}
+.team-header h4, .team-header h5 {
+    font-size: 1.1rem !important; /* Reduz o tamanho da fonte do título */
+    font-weight: 600; /* Deixa um pouco mais fino */
+}
+
+/* --- 2. Garante que TODOS os cards de comparação (stats e prob) tenham borda --- */
+/* Esta regra garante que todos os cards na página usem as variáveis de borda do tema escuro */
+.comparison-card {
+    border: 1px solid var(--bs-border-color) !important;
+}
+
+/* --- 3. Ajusta o card-body dos painéis de probabilidade --- */
+/* (Já que o header foi movido, o body precisa de padding) */
+.comparison-card.probability-card .card-body {
+    padding: 1.25rem;
+}
+
+/* --- 4. Remove a borda esquerda estranha dos probability-card --- */
+/* (Esta regra não é mais necessária, pois o header agora é completo) */
+.probability-card {
+    border-left: none !important; 
+}
+
+
+/* ======================================================= */
+/* AJUSTES FINAIS DE LAYOUT (PÁGINA DE ANÁLISE DE TIMES) */
+/* ======================================================= */
+
+/* --- 1. Diminui a altura de TODOS os cabeçalhos de card --- */
+.team-header {
+    padding-top: 0.75rem !important;    /* Reduz o padding superior */
+    padding-bottom: 0.75rem !important; /* Reduz o padding inferior */
+}
+.team-header h4, .team-header h5 {
+    font-size: 1.1rem !important; /* Reduz o tamanho da fonte do título */
+    font-weight: 600; /* Deixa um pouco mais fino */
+}
+
+/* --- 2. Garante que TODOS os cards de comparação (stats e prob) tenham borda --- */
+/* Esta regra garante que todos os cards na página usem as variáveis de borda do tema escuro */
+.comparison-card {
+    border: 1px solid var(--bs-border-color) !important;
+}
+
+/* --- 3. Ajusta o card-body dos painéis de probabilidade --- */
+/* (Já que o header foi movido, o body precisa de padding) */
+.comparison-card.probability-card .card-body {
+    padding: 2.05rem;
+}
+
+/* --- 4. Remove a borda esquerda estranha dos probability-card --- */
+/* (Esta regra não é mais necessária, pois o header agora é completo) */
+.probability-card {
+    border-left: none !important; 
+}
+
+/* ======================================================= */
+/* CORREÇÃO DE RESPONSIVIDADE (CALENDÁRIO HOME) */
+/* ======================================================= */
+
+.calendar-wrapper {
+    overflow-x: auto; /* Adiciona rolagem horizontal QUANDO necessário */
+    -webkit-overflow-scrolling: touch; /* Melhora a rolagem em iOS */
+}
+
+/* Forçamos uma largura mínima para a tabela do calendário */
+/* Isso fará com que o scroll apareça em telas menores (como 430px) */
+.calendar-grid {
+    min-width: 600px; 
+}
+
+/* ======================================================= */
+/* CORREÇÕES DE RESPONSIVIDADE (HOME E MENU) */
+/* ======================================================= */
+
+/* --- 1. Botão Hamburger do Menu --- */
+#menu-toggle {
+    position: fixed !important; /* Força o posicionamento */
+    top: 10px;
+    left: 10px;
+    z-index: 1040 !important; /* Garante que fique acima de tudo */
+    background-color: var(--bs-secondary-bg);
+    border-color: var(--bs-border-color);
+    color: var(--bs-secondary-color);
+}
+#menu-toggle:hover {
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-emphasis-color);
+}
+
+/* --- 2. Botões "Novo Jogo" e "Nova Aposta" --- */
+.header-buttons-container {
+    display: flex; /* Lado a lado no desktop */
+    gap: 0.5rem;
+    flex-shrink: 0; 
+}
+.header-container-responsive {
+    /* Garante que o alinhamento de itens funcione */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.tendency-table {
+    /* Esta é a linha que corrige o layout */
+    table-layout: fixed; 
+    width: 100%; /* Garante que a tabela ocupe todo o espaço */
+
+    border-radius: 0.375rem;
+    overflow: hidden; 
+}
+.tendency-table thead th {
+    background-color: #198754; 
+    border-bottom: none;
+    color: #fff;
+    font-weight: 600;
+    /* Garante que o texto não quebre (caso o nome do time seja longo) */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tendency-table tbody td {
+    border-top: 1px solid #3a3f44;
+}
+.tendency-table tbody tr:hover {
+    background-color: #2c3034;
+}
+/* Linha que separa o 1T do 2T na tabela */
+.tendency-table-separator td {
+    padding-top: 1rem !important;
+    border-top: 2px solid #198754 !important;
+    font-weight: 600;
+    
+    color: #f8f9fa !important;
+}
+
+.trend-card .card-header {
+    display: flex;
+    justify-content: space-between; /* Espalha o título e os botões */
+    align-items: center;
+    padding-right: 1rem; /* Dá espaço para os botões sem espremer */
+    padding-left: 1rem;
+}
+
+.trend-card .card-header h5.mb-0 {
+    flex-grow: 1; /* Permite que o título ocupe o máximo de espaço */
+    white-space: nowrap; /* Impede que o nome do time quebre a linha */
+    overflow: hidden; /* Esconde o texto que excede o contêiner */
+    text-overflow: ellipsis; /* Adiciona "..." se o texto for cortado */
+    margin-right: 0.5rem; /* Espaço entre o título e os botões */
+    /* Se o nome ainda estiver muito longo, você pode tentar um font-size menor aqui: */
+    /* font-size: 1.1rem; */ 
+}
+
+/* Remove o posicionamento absoluto do grupo de botões nos cards individuais */
+.trend-card .card-header .btn-group {
+    position: static !important; /* Retira o posicionamento absoluto */
+    flex-shrink: 0; /* Garante que os botões não encolham */
+}
+
+
+
+/* --- Estilos para a Página do Scanner --- */
+
+/* Melhora a cor e o tamanho da fonte dos formulários 
+  (Req 1: fontes brancas e maiores) 
+*/
+#page-top .scanner-form-container .form-label,
+#page-top .scanner-form-container .form-text,
+#page-top .scanner-form-container p {
+    color: #f8f9fa !important; /* Força a cor branca-suave */
+    font-size: 0.95rem;        /* Aumenta levemente a fonte */
+}
+
+/* Estilo da barra de stats (Req 2 e 3: Centralizado e com tarja verde)
+  (Baseado no seu print 'image_f61487.png') 
+*/
+.stats-header-bar {
+    background-color: #218838; /* Cor primária verde do seu tema */
+    color: #ffffff;
+    padding: 10px 15px;
+    text-align: center;
+    font-weight: bold;
+    border-radius: 0.35rem; /* Borda padrão do tema */
+    font-size: 1.1rem;
+    margin-top: 1.5rem; /* Espaçamento */
+    margin-bottom: 1rem;
+}
+
+/* --- Estilos para a Página do Scanner --- */
+
+/* Melhora a cor e o tamanho da fonte dos formulários 
+  (Req 1: fontes brancas e maiores) 
+*/
+#page-top .scanner-form-container .form-label,
+#page-top .scanner-form-container .form-text,
+#page-top .scanner-form-container p {
+    color: #f8f9fa !important; /* Força a cor branca-suave */
+    font-size: 0.95rem;        /* Aumenta levemente a fonte */
+}
+
+/* Estilo da barra de stats (Req 2 e 3: Centralizado e com tarja verde)
+  (Baseado no seu print 'image_f61487.png') 
+*/
+.stats-header-bar {
+    background-color: #218838; /* Cor primária verde do seu tema */
+    color: #ffffff;
+    padding: 10px 15px;
+    text-align: center;
+    font-weight: bold;
+    border-radius: 0.35rem; /* Borda padrão do tema */
+    font-size: 1.1rem;
+    margin-top: 1.5rem; /* Espaçamento */
+    margin-bottom: 1rem;
+}
+
+/* --- NOVOS ESTILOS PARA O SCANNER --- */
+
+/* Mudar a cor do texto dos cabeçalhos do scanner para branco (Req 4) */
+.card-header.py-3 h6 {
+    color: #ffffff !important; /* Força a cor branca */
+}
+
+/* Remover a tarja verde (fundo) do card de Logs (Req 4) */
+.card-header.py-3.logs-header {
+    background-color: transparent !important; /* Fundo transparente */
+    border-bottom: none !important;           /* Remove a borda inferior para integrar */
+    padding-bottom: 0 !important;             /* Ajusta o padding */
+}
+
+
+
+/* --- NOVOS ESTILOS PARA O SCANNER --- */
+
+/* Mudar a cor do texto dos cabeçalhos do scanner para branco (Req 4) */
+/* Isso já deve estar funcionando, mas garantimos que está aqui */
+.card-header.py-3 h6 {
+    color: #ffffff !important; /* Força a cor branca */
+}
+
+/* NOVO: Estilo para o título "Logs da Busca" dentro do corpo do card */
+.logs-title {
+    color: #ffffff !important; /* Texto branco */
+    font-weight: bold;
+    margin-top: 1.5rem; /* Espaço acima */
+    margin-bottom: 0.5rem; /* Espaço abaixo */
+    padding-left: 0.5rem; /* Alinhamento com o conteúdo do log */
+    font-size: 1rem; /* Tamanho da fonte padrão para h6 */
+}
+
+/* NOVO: Estilo para o container de logs para remover bordas e padding */
+.logs-container {
+    background-color: #222; 
+    color: #0f0; 
+    font-family: 'Courier New', monospace; 
+    max-height: 200px; 
+    overflow-y: auto;
+    padding: 1rem !important; /* Adiciona padding interno */
+    border-radius: 0.25rem; /* Borda levemente arredondada */
+    margin-bottom: 1rem; /* Espaço abaixo do bloco de logs */
+}
+/* NOVO: Ajuste de parágrafo dentro dos logs */
+.logs-container p {
+    margin-bottom: 0.25rem !important;
+}

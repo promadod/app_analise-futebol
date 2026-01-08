@@ -3,61 +3,130 @@
 
 {% block content %}
 <div class="container-fluid">
-    <!-- Cabeçalho, Filtros e KPIs (Sem alterações) -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Dashboard de Desempenho</h1>
         <a href="{% url 'app_analise:lancamento_aposta' %}" class="btn btn-success">+ Nova Aposta</a>
     </div>
 
-    <div class="card mb-4 shadow-sm">
-        <div class="card-header card-header-custom">Filtros</div>
+    <div class="card card-dark-form mb-4">
         <div class="card-body">
-            <form method="GET" action="{% url 'app_analise:dashboard_apostas' %}" class="row g-3 align-items-end">
-                <div class="col-md-3">
-                    <label for="banca" class="form-label">Filtrar por Banca:</label>
-                    <select name="banca" id="banca" class="form-select">
-                        <option value="">Todas as Bancas</option>
-                        {% for banca in bancas %}
-                            <option value="{{ banca.pk }}" {% if banca_selecionada_id == banca.pk|stringformat:"s" %}selected{% endif %}>{{ banca.nome }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label for="periodo" class="form-label">Períodos Rápidos:</label>
-                    <select name="periodo" id="periodo" class="form-select">
-                        <option value="geral" {% if periodo == 'geral' %}selected{% endif %}>Geral</option>
-                        <option value="hoje" {% if periodo == 'hoje' %}selected{% endif %}>Hoje</option>
-                        <option value="mes" {% if periodo == 'mes' %}selected{% endif %}>Este Mês</option>
-                        <option value="ano" {% if periodo == 'ano' %}selected{% endif %}>Este Ano</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label for="data_inicio" class="form-label">Data de Início:</label>
-                    <input type="date" name="data_inicio" id="data_inicio" value="{{ data_inicio_str|default:'' }}" class="form-control">
-                </div>
-                <div class="col-md-3">
-                    <label for="data_fim" class="form-label">Data Final:</label>
-                    <input type="date" name="data_fim" id="data_fim" value="{{ data_fim_str|default:'' }}" class="form-control">
-                </div>
-                <div class="col-md-1 d-grid">
-                    <button type="submit" class="btn btn-primary">Aplicar</button>
-                </div>
-            </form>
+            <form method="GET">
+                <div class="row g-3">
+
+                    <div class="col-md-3">
+                        <label class="form-label">Filtrar por Banca</label>
+                        <div class="form-control" style="height: 100px; overflow-y: auto; background-color: #212529;">
+                            {% for banca in todas_as_bancas %}
+                            <div class="form-check">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       name="bancas" 
+                                       value="{{ banca.id }}" 
+                                       id="banca-{{ banca.id }}"
+                                       {% if banca.id in selected_banca_ids %}checked{% endif %}>
+                                <label class="form-check-label" for="banca-{{ banca.id }}">
+                                    {{ banca.nome }}
+                                </label>
+                            </div>
+                            {% empty %}
+                            <small class="text-muted">Nenhuma banca encontrada.</small>
+                            {% endfor %}
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label">Filtrar por Mercado</label>
+                        <div class="form-control" style="height: 100px; overflow-y: auto; background-color: #212529;">
+                            {% for mercado in todos_os_mercados %}
+                            <div class="form-check">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       name="mercados" 
+                                       value="{{ mercado.id }}" 
+                                       id="mercado-{{ mercado.id }}"
+                                       {% if mercado.id in selected_mercado_ids %}checked{% endif %}>
+                                <label class="form-check-label" for="mercado-{{ mercado.id }}">
+                                    {{ mercado.nome }}
+                                </label>
+                            </div>
+                            {% empty %}
+                            <small class="text-muted">Nenhum mercado encontrado.</small>
+                            {% endfor %}
+                        </div>
+                        
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="periodo-select" class="form-label">Períodos Rápidos</label>
+                        <select name="periodo" id="periodo-select" class="form-select">
+                            <option value="geral" {% if filtros_aplicados.periodo == 'geral' %}selected{% endif %}>Geral</option>
+                            <option value="hoje" {% if filtros_aplicados.periodo == 'hoje' %}selected{% endif %}>Hoje</option>
+                            <option value="este_mes" {% if filtros_aplicados.periodo == 'este_mes' %}selected{% endif %}>Este Mês</option>
+                            <option value="mes_passado" {% if filtros_aplicados.periodo == 'mes_passado' %}selected{% endif %}>Mês Passado</option>
+                            <option value="este_ano" {% if filtros_aplicados.periodo == 'este_ano' %}selected{% endif %}>Este Ano</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="data_inicio" class="form-label">Data de Início</label>
+                        <input type="date" name="data_inicio" id="data_inicio" class="form-control" value="{{ filtros_aplicados.data_inicio|default:'' }}">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="data_fim" class="form-label">Data Final</label>
+                        <input type="date" name="data_fim" id="data_fim" class="form-control" value="{{ filtros_aplicados.data_fim|default:'' }}">
+                    </div>
+
+                    <div class="col-12 d-grid">
+                        <button type="submit" class="btn btn-success">Aplicar Filtros</button>
+                    </div>
+
+                </div> </form>
         </div>
     </div>
     
     <div class="row">
-        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Banca Inicial</h5><p class="card-text">R$ {{ banca_inicial|floatformat:2 }}</p></div></div></div>
-        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Saldo Atual</h5><p class="card-text {% if saldo_atual > banca_inicial %}profit{% else %}loss{% endif %}">R$ {{ saldo_atual|floatformat:2 }}</p></div></div></div>
-        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Lucro/Prejuízo (Período)</h5><p class="card-text {% if lucro_prejuizo_total > 0 %}profit{% else %}loss{% endif %}">R$ {{ lucro_prejuizo_total|floatformat:2 }}</p></div></div></div>
-        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">ROI (Período)</h5><p class="card-text {% if roi > 0 %}profit{% else %}loss{% endif %}">{{ roi|floatformat:2 }}%</p></div></div></div>
-        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Total Apostado</h5><p class="card-text">R$ {{ total_apostado|floatformat:2 }}</p></div></div></div>
-        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Taxa de Acerto</h5><p class="card-text">{{ taxa_acerto|floatformat:2 }}%</p></div></div></div>
-        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Odd Média (Green)</h5><p class="card-text">{{ odd_media|floatformat:2 }}</p></div></div></div>
-        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Total de Apostas</h5><p class="card-text">{{ total_apostas }}</p></div></div></div>
+        <div class="col-md-3 mb-4">
+            <div class="card kpi-card">
+                <div class="card-body">
+                    <h5 class="card-title">Banca Inicial</h5>
+                    {% if banca_inicial is not None %}
+                        <p class="card-text">R$ {{ banca_inicial|floatformat:2 }}</p>
+                    {% else %}
+                        <p class="card-text text-muted">N/A</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card kpi-card">
+                <div class="card-body">
+                    <h5 class="card-title">Saldo Atual</h5>
+                    {% if saldo_atual is not None %}
+                        <p class="card-text {% if saldo_atual > banca_inicial %}profit{% else %}loss{% endif %}">R$ {{ saldo_atual|floatformat:2 }}</p>
+                    {% else %}
+                        <p class="card-text text-muted">N/A</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Lucro/Prejuízo (Período)</h5><p class="card-text {% if kpis.lucro_prejuizo > 0 %}profit{% else %}loss{% endif %}">R$ {{ kpis.lucro_prejuizo|floatformat:2 }}</p></div></div></div>
+        <div class="col-md-3 mb-4">
+            <div class="card kpi-card">
+                <div class="card-body">
+                    <h5 class="card-title">Crescimento Banca</h5>
+                    <p class="card-text {% if kpis.crescimento_banca > 0 %}profit{% else %}loss{% endif %}">{{ kpis.crescimento_banca|floatformat:2 }}%</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Total Apostado</h5><p class="card-text">R$ {{ kpis.total_apostado|floatformat:2 }}</p></div></div></div>
+        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Taxa de Acerto</h5><p class="card-text">{{ kpis.taxa_acerto|floatformat:2 }}%</p></div></div></div>
+        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Odd Média (Green)</h5><p class="card-text">{{ kpis.odd_media_greens|floatformat:2 }}</p></div></div></div>
+        <div class="col-md-3 mb-4"><div class="card kpi-card"><div class="card-body"><h5 class="card-title">Total de Apostas</h5><p class="card-text">{{ kpis.total_apostas }}</p></div></div></div>
     </div>
 
-    <!-- Layout dos Gráficos -->
     <div class="row">
         <div class="col-lg-7 mb-4">
             <div class="card h-100 shadow-sm">
@@ -73,7 +142,6 @@
         </div>
     </div>
 
-    <!-- Gráfico de Desempenho por Mercado -->
     <div class="row">
         <div class="col-12 mb-4">
             <div class="card shadow-sm">
@@ -85,7 +153,7 @@
                         {% for mercado in desempenho_mercado_data|slice:":4" %}
                         <div class="col-6 col-md-3">
                             <h6 class="text-muted">{{ mercado.mercado }}</h6>
-                            <h4 class="fw-bold {% if mercado.total_retorno > 0 %}text-success{% else %}text-danger{% endif %}">R$ {{ mercado.total_retorno|floatformat:2 }}</h4>
+                            <h4 class="fw-bold {% if mercado.liquido > 0 %}text-success{% else %}text-danger{% endif %}">R$ {{ mercado.liquido|floatformat:2 }}</h4>
                         </div>
                         {% empty %}
                         <div class="col-12"><p class="text-muted">Nenhum dado de mercado para exibir.</p></div>
@@ -96,14 +164,13 @@
         </div>
     </div>
     
-    <!-- Tabela de Apostas -->
     <div class="card shadow-sm">
         <div class="card-header card-header-custom">Apostas do Período</div>
         <div class="card-body table-responsive">
             <table class="table table-striped table-hover">
-                <thead><tr><th>Data</th><th>Evento</th><th>Banca</th><th>Mercado</th><th>Odd</th><th>Apostado</th><th>Resultado</th><th>Lucro/Prejuízo</th><th>Ações</th></tr></thead>
+                <thead><tr><th>Data</th><th>Evento</th><th>Banca</th><th>Mercado</th><th>Odd</th><th>Apostado</th><th>Resultado</th><th>Lucro/Prejuízo</th><th class="col-acoes">Ações</th></tr></thead>
                 <tbody>
-                    {% for aposta in ultimas_apostas %}
+                    {% for aposta in apostas %}
                     <tr>
                         <td>{{ aposta.data|date:"d/m/Y H:i" }}</td>
                         <td>{{ aposta.evento }}</td>
@@ -113,7 +180,7 @@
                         <td>R$ {{ aposta.valor_apostado|floatformat:2 }}</td>
                         <td><span class="badge {% if aposta.resultado == 'GREEN' %}bg-success{% elif aposta.resultado == 'RED' %}bg-danger{% else %}bg-secondary{% endif %}">{{ aposta.get_resultado_display }}</span></td>
                         <td class="{% if aposta.retorno > 0 %}text-success{% elif aposta.retorno < 0 %}text-danger{% endif %}">R$ {{ aposta.retorno|floatformat:2 }}</td>
-                        <td>
+                        <td class="col-acoes">
                             <a href="{% url 'app_analise:editar_aposta' aposta.id %}" class="btn btn-sm btn-outline-primary">Editar</a>
                             <a href="{% url 'app_analise:deletar_aposta' aposta.id %}" class="btn btn-sm btn-outline-danger">Deletar</a>
                         </td>
@@ -130,23 +197,31 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        // Gráficos de Evolução e Pizza (sem alterações)
+        // Gráfico de Evolução (Linha)
         const ctxEvolucao = document.getElementById('evolucaoBancaChart');
         if (ctxEvolucao) {
             new Chart(ctxEvolucao, {
                 type: 'line',
-                data: { labels: {{ datas_evolucao_json|safe }}, datasets: [{ label: 'Saldo da Banca (R$)', data: {{ saldo_evolucao_json|safe }}, borderColor: '#0d6efd', tension: 0.1, fill: false }] }
+                data: { 
+                    labels: {{ datas_evolucao_json|safe }}, 
+                    datasets: [{ label: 'Saldo da Banca (R$)', data: {{ saldo_evolucao_json|safe }}, borderColor: '#0d6efd', tension: 0.1, fill: false }] 
+                }
             });
         }
+        
+        // Gráfico de Resultados (Pizza)
         const ctxPie = document.getElementById('resultadosPieChart');
         if (ctxPie) {
             new Chart(ctxPie, {
                 type: 'doughnut',
-                data: { labels: ['Green', 'Red'], datasets: [{ label: 'Resultados', data: {{ dados_pie_chart_json|safe }}, backgroundColor: ['#198754', '#dc3545'], hoverOffset: 4 }] }
+                data: { 
+                    labels: ['Green', 'Red'], 
+                    datasets: [{ label: 'Resultados', data: {{ dados_pie_chart_json|safe }}, backgroundColor: ['#198754', '#dc3545'], hoverOffset: 4 }] 
+                }
             });
         }
 
-        // NOVO CÓDIGO PARA O GRÁFICO DE BARRAS AGRUPADAS
+        // Gráfico de Desempenho por Mercado (Barras Agrupadas)
         const ctxMercado = document.getElementById('desempenhoMercadoChart');
         if (ctxMercado) {
             new Chart(ctxMercado, {
@@ -175,9 +250,7 @@
                         y: { 
                             beginAtZero: true,
                             ticks: {
-                                callback: function(value) {
-                                    return 'R$ ' + value;
-                                }
+                                callback: function(value) { return 'R$ ' + value; }
                             }
                         }
                     },

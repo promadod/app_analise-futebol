@@ -1,0 +1,135 @@
+{% extends 'app_analise/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center mb-4">Líderes de Mercado</h1>
+
+    <div class="filtros-container mb-5">
+        <form method="GET" action="{% url 'app_analise:lideres_mercado' %}" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="liga" class="form-label">Liga</label>
+                <select name="liga" id="liga" class="form-select" required>
+                    <option value="">Selecione...</option>
+                    {% for l in todas_as_ligas %}<option value="{{ l.id }}" {% if l.id == liga_selecionada_id %}selected{% endif %}>{{ l.nome }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="time" class="form-label">Time</label>
+                <select name="time" id="time" class="form-select" required>
+                    <option value="">Selecione...</option>
+                    {% for t in todos_os_times %}<option value="{{ t.id }}" {% if t.id == time_selecionado_id %}selected{% endif %}>{{ t.nome }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="local" class="form-label">Casa / Fora</label>
+                <select name="local" id="local" class="form-select">
+                    <option value="todos" {% if local_selecionado == 'todos' %}selected{% endif %}>Ambos</option>
+                    <option value="casa" {% if local_selecionado == 'casa' %}selected{% endif %}>Casa</option>
+                    <option value="fora" {% if local_selecionado == 'fora' %}selected{% endif %}>Fora</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="mercado" class="form-label">Mercado</label>
+                <select name="mercado" id="mercado" class="form-select" required>
+                    <option value="">Selecione...</option>
+                    <option value="finalizacoes" {% if mercado_selecionado == 'finalizacoes' %}selected{% endif %}>Finalizações</option>
+                    <option value="chutes_no_gol" {% if mercado_selecionado == 'chutes_no_gol' %}selected{% endif %}>Chutes ao Gol</option>
+                    <option value="finalizacoes_e_chutes" {% if mercado_selecionado == 'finalizacoes_e_chutes' %}selected{% endif %}>Finalizações E Chutes</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Analisar</button>
+            </div>
+        </form>
+    </div>
+
+    {% if busca_realizada %}
+        <h3 class="mb-3 text-success text-center">Jogos em que foi Líder (Greens)</h3>
+        <div class="row">
+            {% for jogo in greens %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card-lider card-lider-green">
+                        <div class="card-lider-header"><span>{{ jogo.time_casa }} {{ jogo.placar_casa_total }} x {{ jogo.placar_fora_total }} {{ jogo.time_fora }}</span></div>
+                        <div class="card-lider-body">
+                            {% if 'finalizacoes' in mercado_selecionado %}
+                            <p><strong>Finalizações:</strong> {{ jogo.finalizacao_casa_total }} vs {{ jogo.finalizacao_fora_total }}</p>
+                            {% endif %}
+                            {% if 'chutes' in mercado_selecionado %}
+                             <p><strong>Chutes ao Gol:</strong> {{ jogo.chutes_no_gol_casa_total }} vs {{ jogo.chutes_no_gol_fora_total }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-center text-muted">Nenhum "Green" encontrado para esta busca.</p>
+            {% endfor %}
+        </div>
+
+        <hr class="my-5">
+
+        <h3 class="mb-3 text-danger text-center">Jogos em que NÃO foi Líder (Reds)</h3>
+        <div class="row">
+            {% for jogo in reds %}
+                 <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card-lider card-lider-red">
+                        <div class="card-lider-header"><span>{{ jogo.time_casa }} {{ jogo.placar_casa_total }} x {{ jogo.placar_fora_total }} {{ jogo.time_fora }}</span></div>
+                        <div class="card-lider-body">
+                            {% if 'finalizacoes' in mercado_selecionado %}
+                            <p><strong>Finalizações:</strong> {{ jogo.finalizacao_casa_total }} vs {{ jogo.finalizacao_fora_total }}</p>
+                            {% endif %}
+                            {% if 'chutes' in mercado_selecionado %}
+                             <p><strong>Chutes ao Gol:</strong> {{ jogo.chutes_no_gol_casa_total }} vs {{ jogo.chutes_no_gol_fora_total }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ligaSelect = document.getElementById('liga');
+        const timeSelect = document.getElementById('time');
+        
+        function atualizarTimes() {
+            const ligaId = ligaSelect.value;
+            // Pega o ID do time que já pode estar selecionado para manter a seleção
+            const timeSelecionadoAntes = '{{ time_selecionado_id|default_if_none:"" }}';
+            
+            // Limpa o menu de times, mantendo a primeira opção
+            timeSelect.innerHTML = '<option value="">Selecione...</option>';
+
+            if (ligaId) {
+                const url = `/api/get-times/${ligaId}/`;
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.times.forEach(function(time) {
+                            const option = document.createElement('option');
+                            option.value = time.id;
+                            option.textContent = time.nome;
+                            // Se este for o time que já estava selecionado, o marca como 'selected'
+                            if (time.id == timeSelecionadoAntes) {
+                                option.selected = true;
+                            }
+                            timeSelect.appendChild(option);
+                        });
+                    })
+                    .catch(error => console.error('Erro ao buscar times:', error));
+            }
+        }
+        
+        // Adiciona o "ouvinte" que dispara a função quando a liga muda
+        ligaSelect.addEventListener('change', atualizarTimes);
+
+        // Se a página já carregar com uma liga selecionada, 
+        // disparamos a função para popular os times corretos
+        if (ligaSelect.value) {
+            atualizarTimes();
+        }
+    });
+</script>
+
+{% endblock %}

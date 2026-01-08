@@ -8,4 +8,5 @@ urlpatterns = [
     # Esta linha diz ao Django para usar o arquivo urls.py da sua app_analise
     path('', include(('app_analise.urls', 'app_analise'))),
     path('accounts/', include('django.contrib.auth.urls')),
+    
 ]

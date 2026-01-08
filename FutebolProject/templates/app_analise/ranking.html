@@ -8,7 +8,8 @@
         <div class="card-header card-header-custom">Filtros de Ranking</div>
         <div class="card-body">
             <form method="GET" action="{% url 'app_analise:ranking_view' %}" class="row gx-3 gy-2 align-items-end">
-                <div class="col-sm-6">
+                
+                <div class="col-md-4">
                     <label for="liga" class="form-label">Filtrar por Liga:</label>
                     <select name="liga" id="liga" class="form-select">
                         <option value="">Todas as Ligas</option>
@@ -17,7 +18,17 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-sm-6">
+
+                <div class="col-md-4">
+                    <label for="local" class="form-label">Mando de Campo:</label>
+                    <select name="local" id="local" class="form-select">
+                        <option value="geral" {% if local_selecionado == 'geral' %}selected{% endif %}>Geral (Casa + Fora)</option>
+                        <option value="casa" {% if local_selecionado == 'casa' %}selected{% endif %}>Apenas Jogos em Casa</option>
+                        <option value="fora" {% if local_selecionado == 'fora' %}selected{% endif %}>Apenas Jogos Fora</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
                     <label for="ordenar_por" class="form-label">Rankear por:</label>
                     <select name="ordenar_por" id="ordenar_por" class="form-select">
                         {% for texto, valor in opcoes_ranking.items %}
@@ -25,6 +36,7 @@
                         {% endfor %}
                     </select>
                 </div>
+
                 <div class="col-12 mt-3 text-end">
                     <button type="submit" class="btn btn-primary">Aplicar</button>
                     <a href="{% url 'app_analise:ranking_view' %}" class="btn btn-secondary">Limpar</a>
@@ -35,7 +47,20 @@
 
     <div class="card">
         <div class="card-header card-header-custom">
-            Ranking por: {% for texto, valor in opcoes_ranking.items %}{% if ordenar_por_selecionado == valor %}{{ texto }}{% endif %}{% endfor %}
+            Ranking: 
+            <strong>
+            {% for texto, valor in opcoes_ranking.items %}
+                {% if ordenar_por_selecionado == valor %}{{ texto }}{% endif %}
+            {% endfor %}
+            </strong>
+            
+            {% if local_selecionado == 'casa' %}
+                (Jogando em Casa)
+            {% elif local_selecionado == 'fora' %}
+                (Jogando Fora)
+            {% else %}
+                (Geral)
+            {% endif %}
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">

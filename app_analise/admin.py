@@ -1,8 +1,6 @@
-# Em app_analise/admin.py
-
 from django.contrib import admin
-# Importe TODOS os seus modelos
-from .models import Liga, Time, Jogo, AnaliseTime, Banca, Aposta
+
+from .models import Liga, Time, Jogo, AnaliseTime, Banca, Aposta, Mercado
 
 @admin.register(Liga)
 class LigaAdmin(admin.ModelAdmin):
@@ -27,7 +25,7 @@ class JogoAdmin(admin.ModelAdmin):
     list_filter = ('liga', 'data')
     search_fields = ('time_casa__nome', 'time_fora__nome')
 
-# --- ADICIONADO AGORA ---
+
 
 @admin.register(Banca)
 class BancaAdmin(admin.ModelAdmin):
@@ -40,3 +38,8 @@ class ApostaAdmin(admin.ModelAdmin):
     list_filter = ('banca', 'resultado', 'data')
     search_fields = ('evento', 'mercado')
     ordering = ['-data'] 
+
+@admin.register(Mercado)
+class MercadoAdmin(admin.ModelAdmin):
+    list_display = ('id', 'nome')
+    search_fields = ('nome',)

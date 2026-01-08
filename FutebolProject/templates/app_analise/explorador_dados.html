@@ -1,0 +1,186 @@
+{% extends 'app_analise/base.html' %}
+{% load analise_extras %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center mb-4">Explorador de Dados</h1>
+
+    <div class="filtros-container mb-5">
+        <form method="GET" action="{% url 'app_analise:explorador_dados' %}" class="row g-3 align-items-start">
+            <div class="col-md-4 col-lg-3">
+                <label for="liga-select" class="form-label">Liga</label>
+                <select name="liga" id="liga-select" class="form-select">
+                    <option value="">Todas as Ligas</option>
+                    {% for liga in todas_as_ligas %}
+                        <option value="{{ liga.id }}" {% if liga.id == liga_selecionada_id %}selected{% endif %}>{{ liga.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <label for="time-select" class="form-label">Time</label>
+                <select name="time" id="time-select" class="form-select">
+                    <option value="">Todos os Times</option>
+                    {% for time in todos_os_times %}
+                         <option value="{{ time.id }}" {% if time_selecionado_id == time.id %}selected{% endif %}>{{ time.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 col-lg-2">
+                <label for="local-select" class="form-label">Casa / Fora</label>
+                <select name="local" id="local-select" class="form-select">
+                    <option value="todos" {% if local_selecionado == 'todos' %}selected{% endif %}>Ambos</option>
+                    <option value="casa" {% if local_selecionado == 'casa' %}selected{% endif %}>Casa</option>
+                    <option value="fora" {% if local_selecionado == 'fora' %}selected{% endif %}>Fora</option>
+                </select>
+            </div>
+            <div class="col-md-12 col-lg-4">
+                <label class="form-label">Tipo de Análise</label>
+                <div class="btn-group w-100" role="group">
+                    <input type="radio" class="btn-check" name="tipo_analise" id="tipo_total" value="total" {% if tipo_analise_selecionado == 'total' or not tipo_analise_selecionado %}checked{% endif %}>
+                    <label class="btn btn-outline-primary" for="tipo_total">Total do Jogo</label>
+
+                    <input type="radio" class="btn-check" name="tipo_analise" id="tipo_individual" value="individual" {% if tipo_analise_selecionado == 'individual' %}checked{% endif %}>
+                    <label class="btn btn-outline-primary" for="tipo_individual">Apenas Time Selecionado</label>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="tempo-select" class="form-label">Por Tempo</label>
+                <select name="tempo" id="tempo-select" class="form-select">
+                    <option value="total" {% if tempo_selecionado == 'total' %}selected{% endif %}>Jogo Completo</option>
+                    <option value="1t" {% if tempo_selecionado == '1t' %}selected{% endif %}>1º Tempo</option>
+                    <option value="2t" {% if tempo_selecionado == '2t' %}selected{% endif %}>2º Tempo</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="evento-select" class="form-label">Estatística</label>
+                <select name="evento" id="evento-select" class="form-select" required>
+                    <option value="">Selecione...</option>
+                    <option data-tempo="total" value="ambos_marcam">Ambos Marcam (Sim)</option>
+                    <option data-tempo="total" value="gols">Gols</option>
+                    <option data-tempo="total" value="finalizacoes">Finalizações</option>
+                    <option data-tempo="total" value="chutes_no_gol">Chutes no Gol</option>
+                    <option data-tempo="total" value="escanteios">Escanteios</option>
+                    <option data-tempo="1t" value="gols">Gols (1T)</option>
+                    <option data-tempo="1t" value="finalizacoes">Finalizações (1T)</option>
+                    <option data-tempo="1t" value="chutes_no_gol">Chutes no Gol (1T)</option>
+                    <option data-tempo="1t" value="escanteios">Escanteios (1T)</option>
+                    <option data-tempo="2t" value="gols">Gols (2T)</option>
+                    <option data-tempo="2t" value="finalizacoes">Finalizações (2T)</option>
+                    <option data-tempo="2t" value="chutes_no_gol">Chutes no Gol (2T)</option>
+                    <option data-tempo="2t" value="escanteios">Escanteios (2T)</option>
+                </select>
+            </div>
+            <div class="col-md-2" id="condicao-wrapper">
+                <label for="condicao" class="form-label">Condição</label>
+                <select name="condicao" id="condicao" class="form-select">
+                    <option value="gte" {% if condicao_selecionada == 'gte' %}selected{% endif %}> >= </option>
+                    <option value="lte" {% if condicao_selecionada == 'lte' %}selected{% endif %}> <= </option>
+                    <option value="exact" {% if condicao_selecionada == 'exact' %}selected{% endif %}> = </option>
+                </select>
+            </div>
+            <div class="col-md-1" id="valor-wrapper">
+                <label for="valor" class="form-label">Valor</label>
+                <input type="number" step="1" name="valor" id="valor" class="form-control" value="{{ valor_selecionado|default_if_none:'' }}">
+            </div>
+            <div class="col-md-2 align-self-end">
+                <button type="submit" class="btn btn-primary w-100">Buscar</button>
+            </div>
+        </form>
+    </div>
+
+    {% if busca_realizada %}
+        {% if jogos_encontrados %}
+            <h3 class="mb-3 text-center">Resultados da Busca ({{ jogos_encontrados|length }} de {{ total_jogos_no_filtro }} jogos encontrados)</h3>
+            
+            <div class="row">
+                {% for jogo in jogos_encontrados %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card-backtest">
+                        <div class="card-backtest-header">
+                            <span>{{ jogo.data|date:"d/m/Y" }}</span>
+                            <span>{{ jogo.liga.nome }}</span>
+                        </div>
+                        <div class="card-backtest-body">
+                            <p class="jogo-info">{{ jogo.time_casa }} vs {{ jogo.time_fora }}</p>
+                            <p class="mercado-info">Placar Final: {{ jogo.placar_casa_total }}x{{ jogo.placar_fora_total }}</p>
+                            <div class="prob-info">
+                                Resultado Calculado: <span>{{ jogo.valor_calculado }}</span>
+                            </div>
+                        </div>
+                        </div>
+                </div>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <div class="alert-info-custom">Nenhum jogo encontrado para os critérios selecionados. (Universo de {{ total_jogos_no_filtro }} jogos analisados)</div>
+        {% endif %}
+    {% endif %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- LÓGICA COMPLETA E CORRIGIDA PARA FILTRO DE TIME ---
+        const ligaSelect = document.getElementById('liga-select');
+        const timeSelect = document.getElementById('time-select');
+        function atualizarTimes() {
+            const ligaId = ligaSelect.value;
+            const timeSelecionadoAntes = '{{ time_selecionado_id|default_if_none:"" }}';
+            timeSelect.innerHTML = '<option value="">Todos os Times</option>';
+            if (ligaId) {
+                const url = `/api/get-times/${ligaId}/`;
+                fetch(url).then(response => response.json()).then(data => {
+                    data.times.forEach(function(time) {
+                        const option = document.createElement('option');
+                        option.value = time.id;
+                        option.textContent = time.nome;
+                        if (time.id == timeSelecionadoAntes) { option.selected = true; }
+                        timeSelect.appendChild(option);
+                    });
+                });
+            }
+        }
+        ligaSelect.addEventListener('change', atualizarTimes);
+        if (ligaSelect.value) { atualizarTimes(); }
+
+        // --- LÓGICA COMPLETA PARA FILTROS DINÂMICOS DE EVENTO ---
+        const eventoSelect = document.getElementById('evento-select');
+        const condicaoWrapper = document.getElementById('condicao-wrapper');
+        const valorWrapper = document.getElementById('valor-wrapper');
+        const valorInput = document.getElementById('valor');
+        const condicaoInput = document.getElementById('condicao');
+        const tempoSelect = document.getElementById('tempo-select');
+        const todasAsOpcoesEvento = Array.from(eventoSelect.options);
+
+        function toggleValorFields() {
+            if (eventoSelect.value === 'ambos_marcam') {
+                condicaoWrapper.style.display = 'none'; valorWrapper.style.display = 'none';
+                valorInput.required = false; condicaoInput.required = false;
+            } else {
+                condicaoWrapper.style.display = 'block'; valorWrapper.style.display = 'block';
+                valorInput.required = true; condicaoInput.required = true;
+            }
+        }
+        
+        function filtrarEventos() {
+            const tempoSelecionado = tempoSelect.value;
+            const eventoSelecionadoAntes = eventoSelect.value;
+            eventoSelect.innerHTML = '';
+            todasAsOpcoesEvento.forEach(function(option) {
+                const tempoDaOpcao = option.dataset.tempo;
+                if (!option.value || tempoDaOpcao === tempoSelecionado || option.value === 'ambos_marcam' && tempoSelecionado === 'total') {
+                    eventoSelect.appendChild(option);
+                }
+            });
+            eventoSelect.value = eventoSelecionadoAntes;
+            if (!eventoSelect.value) { eventoSelect.value = ""; }
+            toggleValorFields();
+        }
+
+        eventoSelect.addEventListener('change', toggleValorFields);
+        tempoSelect.addEventListener('change', filtrarEventos);
+        filtrarEventos();
+    });
+</script>
+{% endblock %}

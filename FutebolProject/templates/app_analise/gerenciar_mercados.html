@@ -1,0 +1,47 @@
+{% extends 'app_analise/base.html' %}
+{% block title %}Gerenciar Mercados{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="section-title">Gerenciar Mercados</h1>
+    <p>Adicione ou remova os mercados que você usa para padronizar os filtros.</p>
+
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card card-dark-form">
+                <div class="card-header">
+                    <h5 class="mb-0">Adicionar Novo Mercado</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type"submit" class="btn btn-success w-100">Salvar Mercado</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card comparison-card">
+                <div class="card-header">
+                    <h5 class="mb-0">Mercados Cadastrados</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for mercado in mercados %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ mercado.nome }}
+                        <form method="POST" action="{% url 'app_analise:deletar_mercado' mercado.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Tem certeza que deseja deletar este mercado?')">Deletar</button>
+                        </form>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted">Nenhum mercado cadastrado.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
